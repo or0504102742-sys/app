@@ -1,37 +1,42 @@
-# Galaxy Buds Studio
+# Galaxy Buds Studio — מהדורה ל-Samsung Galaxy Buds3 FE
 
-ממשק עברי וערכת התקנה ל-Windows עבור Galaxy Buds, עם יעד ראשוני של **Samsung Galaxy Buds3 FE**.
+ממשק מקומי בעברית לניהול פרופילי שמע והעדפות עבור **Galaxy Buds3 FE**.
 
-## התקנה מהירה ב-Windows
+## התחלה מהירה ב-Windows
+1. חלץ את כל הקבצים מאותו ZIP לתיקייה אחת.
+2. הפעל את `Start-Studio.bat` כדי לפתוח את הממשק.
+3. הפעל את `Install-Windows.bat` כדי להתקין את GalaxyBudsClient, מנוע שליטה חיצוני.
+4. פתח את GalaxyBudsClient מתפריט Start, בחר את Galaxy Buds3 FE ופעל לפי אשף החיבור.
+5. אם החיבור נכשל, הפעל את `Run-Diagnostics.bat`, ואז שלח את הפלט שמוצג.
 
-1. הורד את הקובץ [Install-Windows.bat](./Install-Windows.bat).
-2. לחץ עליו פעמיים ואשר את התקנת GalaxyBudsClient דרך Windows Package Manager.
-3. פתח את **GalaxyBudsClient** מתפריט Start.
-4. העבר את האוזניות למצב צימוד, בחר אותן באפליקציה ופעל לפי הוראות החיבור.
+## מה עובד בממשק הזה
+- ממשק RTL בעברית שמכוון ל-Galaxy Buds3 FE.
+- בחירת מצב שמע מועדף (כבוי / ANC / Ambient) ושמירת ההעדפה בפרופיל.
+- EQ מקומי בן 9 רצועות.
+- ארבע העדפות נוספות לפרופיל.
+- שמירה אוטומטית ב-localStorage בדפדפן הנוכחי.
+- שמירת מספר פרופילים בעלי שמות, טעינה ומחיקה.
+- ייצוא וייבוא קובץ JSON להעברת פרופילים בין מחשבים.
+- כלי התקנה ואבחון ל-Windows.
 
-אם אין במחשב winget, הסקריפט יפתח את [עמוד הגרסאות הרשמי](https://github.com/timschneeb/GalaxyBudsClient/releases/latest), שבו אפשר להוריד את מתקין Windows.
+## מגבלה חשובה — שליטה פיזית באוזניות
+`index.html` מנהל פרופילים מקומיים ואינו שולח בעצמו פקודות ANC / EQ / Touch לאוזניות. הפרוטוקול של Samsung משתמש בתקשורת Bluetooth SPP/RFCOMM, שאינה נפתחת ישירות מתוך דף HTML רגיל. לשם שליטה בפועל יש להשתמש ב-GalaxyBudsClient, פרויקט קוד פתוח נפרד. גרסת 5.2.0 הוסיפה תמיכה ב-Buds3 FE, אבל המפתחים ציינו אותה כלא נבדקה. לכן יש לאמת כל פעולה מול אוזניות פיזיות; אין הבטחה שכל פקודה תפעל.
 
-### אם החיבור לא מצליח
+בנוסף, EQ מותאם אישית בפרויקט החיצוני עשוי להישמר בהגדרות היישום ולהיות מוחל מחדש בחיבור הבא, ולא בהכרח להישמר בטבלת EQ קבועה בקושחת האוזניות. קובצי הפרופיל בחבילה זו נשמרים במחשב בלבד.
 
-1. הורד את [Check-Buds-Connection.ps1](./Check-Buds-Connection.ps1).
-2. פתח PowerShell בתיקיית ההורדה והריץ: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\Check-Buds-Connection.ps1`.
-3. הסקריפט בודק את מצב Bluetooth, התקנים מזוהים והתקנת GalaxyBudsClient. הוא אינו משנה הגדרות ואינו מתחבר לאוזניות.
-4. העתק את הפלט ושלח אותו לתמיכה כדי לאבחן את הבעיה.
+## פרטיות ואבטחה
+- סקריפט האבחון הוא לקריאה בלבד: הוא מציג מידע על Bluetooth, התקני Buds והתקנת GalaxyBudsClient; אינו משנה הגדרות ואינו יוצר חיבור.
+- GalaxyBudsClient הוא יישום צד שלישי ולא מוצר רשמי של Samsung. בפרויקט קיימות אפשרויות crowdsourcing ודיווח קריסות; יש לעיין בהגדרות הפרטיות שלו ולכבות אותן לפי העדפתך.
+- אין להפעיל במקביל שני יישומי ניהול Bluetooth לאוזניות.
 
-## מה חשוב לדעת על השליטה
+## קישורים
+- GalaxyBudsClient: https://github.com/timschneeb/GalaxyBudsClient
+- הורדת Windows רשמית: https://github.com/timschneeb/GalaxyBudsClient/releases/latest
+- קוד מקור ורישיון GPL-3.0: https://github.com/timschneeb/GalaxyBudsClient
 
-כדי לא להציג כפתורים מדומים כאילו הם שולטים באוזניות: ממשק הדפדפן `index.html` הוא כרגע אב-טיפוס חזותי, ואינו שולח פקודות ANC / EQ / מגע לאוזניות. לצורך שליטה אמיתית בפקודות הקנייניות של Samsung, ההתקנה משתמשת ב-GalaxyBudsClient — פרויקט קוד פתוח נפרד שמממש תקשורת Bluetooth מסוג SPP/RFCOMM.
-
-בגרסה 5.2.0 נוספה תמיכה ב-Galaxy Buds3 FE, אך היא סומנה על ידי המפתחים כלא נבדקה. לכן אין הבטחה שכל פקודה או תכונה תפעל עם כל גרסת קושחה. יש לבדוק בפועל לאחר החיבור.
-
-- [GalaxyBudsClient – קוד המקור](https://github.com/timschneeb/GalaxyBudsClient)
-- [הגרסה האחרונה והמתקין ל-Windows](https://github.com/timschneeb/GalaxyBudsClient/releases/latest)
-- [רישיון GPL-3.0 של פרויקט השליטה](https://github.com/timschneeb/GalaxyBudsClient/blob/master/LICENSE)
-
-## פרטיות וחיבור
-
-GalaxyBudsClient הוא פרויקט צד שלישי, לא מוצר רשמי של Samsung. לפי תיעוד הפרויקט יש בו אפשרויות crowdsourcing ודיווח קריסות; אפשר לבדוק ולכבות אותן בהגדרות האפליקציה. אין להשתמש במקביל באפליקציית הניהול של Samsung ובלקוח הזה בזמן החיבור, כי האוזניות אינן יכולות לנהל שני חיבורי ניהול בו-זמנית.
-
-## פיתוח בהמשך
-
-השלב הבא כדי להפוך את Galaxy Buds Studio לאפליקציה עצמאית באמת הוא לשלב מנוע תקשורת תואם GPL-3.0, להתאים את הממשק העברי לפקודות שנתמכות ב-Buds3 FE, ולבדוק כל פעולה מול אוזניות פיזיות. אין בקוד הנוכחי מימוש עצמאי מאומת של פרוטוקול Samsung.
+## מבנה הקבצים
+- `index.html` — הממשק העברי.
+- `Start-Studio.bat` — פותח את הממשק.
+- `Install-Windows.bat` — מתקין את GalaxyBudsClient באמצעות winget או פותח את עמוד ההורדה.
+- `Check-Buds-Connection.ps1` — אבחון Bluetooth והתקני Buds.
+- `Run-Diagnostics.bat` — הפעלת כלי האבחון בלחיצה כפולה.
