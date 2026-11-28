@@ -1,6 +1,9 @@
-Bluetooth engine: GalaxyBudsClient
+Application engine: GalaxyBudsClient v5.2.1
 Upstream source: https://github.com/timschneeb/GalaxyBudsClient
-License: GNU GPL-3.0
-This installer downloads the upstream Windows binary directly from the
-official GitHub Releases page. It does not redistribute or modify that binary.
-This project is not affiliated with Samsung.
+Upstream release: https://github.com/timschneeb/GalaxyBudsClient/releases/tag/5.2.1
+License: GNU GPL-3.0 (full LICENSE file is included in the offline release ZIP).
+
+The Windows portable executable is redistributed unchanged from the upstream release.
+The offline ZIP adds only launcher and Hebrew documentation.
+This repository is not affiliated with Samsung.
+Buds3 FE support is marked untested by the upstream project.
