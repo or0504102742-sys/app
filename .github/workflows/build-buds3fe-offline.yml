@@ -1,0 +1,99 @@
+name: Build Galaxy Buds Studio 3.0 Offline ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Buds3FE-Windows-Installer/**"
+      - ".github/workflows/build-buds3fe-offline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows11:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and package the offline application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "5.2.1"
+          $assetName = "GalaxyBudsClient_Windows_64bit_Portable.exe"
+          $expectedSha = "81888b58900e648f4f7cafd2299a674e369fde81b4b36698070708a4c32c5565"
+
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/timschneeb/GalaxyBudsClient/releases/tags/$tag" -Headers @{
+            "User-Agent" = "GalaxyBudsStudio-Offline-Packager"
+            "Accept" = "application/vnd.github+json"
+          }
+          if ($release.tag_name -ne $tag) { throw "Unexpected upstream release tag." }
+          $asset = $release.assets | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
+          if (-not $asset) { throw "Upstream Windows portable executable was not found." }
+          if ($asset.digest -ne "sha256:$expectedSha") { throw "The upstream SHA-256 digest changed. Refusing to package an unexpected executable." }
+
+          $packageDir = Join-Path $env:GITHUB_WORKSPACE "offline-package"
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+          $exePath = Join-Path $packageDir $assetName
+          Write-Host "Downloading verified upstream Windows portable app ($([math]::Round($asset.size / 1MB)) MB)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $exePath -Headers @{
+            "User-Agent" = "GalaxyBudsStudio-Offline-Packager"
+          }
+
+          $actualSha = (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha -ne $expectedSha) {
+            Remove-Item -LiteralPath $exePath -Force
+            throw "SHA-256 verification failed. Downloaded executable was deleted."
+          }
+
+          Copy-Item "Buds3FE-Windows-Installer/Install-and-Run.bat" $packageDir
+          Copy-Item "Buds3FE-Windows-Installer/Install-and-Run.ps1" $packageDir
+          Copy-Item "Buds3FE-Windows-Installer/README-HE.txt" $packageDir
+          Copy-Item "Buds3FE-Windows-Installer/SOURCE-AND-LICENSE.txt" $packageDir
+
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/timschneeb/GalaxyBudsClient/5.2.1/LICENSE" -OutFile (Join-Path $packageDir "LICENSE-GPL-3.0.txt")
+
+          @(
+            "Galaxy Buds Studio 3.0 - Windows 11 Offline",
+            "",
+            "הורד פעם אחת את קובץ ה-ZIP המלא, חלץ את כל התוכן והפעל Install-and-Run.bat.",
+            "לאחר ההורדה והחילוץ, התוכנה מתקשרת עם האוזניות מקומית דרך Bluetooth ואינה צריכה אינטרנט להפעלה.",
+            "",
+            "מנוע Bluetooth: GalaxyBudsClient v5.2.1, קובץ Windows נייד ועצמאי.",
+            "SHA-256 של קובץ המנוע אומת מול הערך שפורסם בשחרור הרשמי.",
+            "תמיכת Galaxy Buds3 FE מסומנת על ידי המפתחים כלא נבדקה; לא ניתן להבטיח שכל הפקדים יעבדו.",
+            "זהו פרויקט צד שלישי ולא מוצר רשמי של Samsung. רישיון GPL-3.0 כלול.",
+            "",
+            "מקור המנוע: https://github.com/timschneeb/GalaxyBudsClient"
+          ) | Set-Content -LiteralPath (Join-Path $packageDir "RELEASE-NOTES-HE.txt") -Encoding UTF8
+
+          @(
+            "$actualSha  $assetName"
+          ) | Set-Content -LiteralPath (Join-Path $packageDir "SHA256SUMS.txt") -Encoding ASCII
+
+          $zipPath = Join-Path $env:GITHUB_WORKSPACE "GalaxyBudsStudio3.0-Windows11-Offline.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path (Join-Path $packageDir "*") -DestinationPath $zipPath -CompressionLevel NoCompression
+
+          $zipSha = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipSha  GalaxyBudsStudio3.0-Windows11-Offline.zip" | Set-Content -LiteralPath "$zipPath.sha256.txt" -Encoding ASCII
+
+          Write-Host "Offline ZIP created: $zipPath"
+          Write-Host "Offline ZIP SHA-256: $zipSha"
+
+      - name: Publish ZIP to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: buds3fe-windows11-offline-3.0.0
+          name: Galaxy Buds Studio 3.0 - Windows 11 Offline
+          target_commitish: main
+          body_path: offline-package/RELEASE-NOTES-HE.txt
+          files: |
+            GalaxyBudsStudio3.0-Windows11-Offline.zip
+            GalaxyBudsStudio3.0-Windows11-Offline.zip.sha256.txt
+          overwrite_files: true
+          fail_on_unmatched_files: true
