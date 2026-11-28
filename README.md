@@ -6,8 +6,9 @@
 1. חלץ את כל הקבצים מאותו ZIP לתיקייה אחת.
 2. הפעל את `Start-Studio.bat` כדי לפתוח את הממשק.
 3. הפעל את `Install-Windows.bat` כדי להתקין את GalaxyBudsClient, מנוע שליטה חיצוני.
-4. פתח את GalaxyBudsClient מתפריט Start, בחר את Galaxy Buds3 FE ופעל לפי אשף החיבור.
-5. אם החיבור נכשל, הפעל את `Run-Diagnostics.bat`, ואז שלח את הפלט שמוצג.
+4. הפעל את `Open-Buds-Control.bat` כדי לפתוח את GalaxyBudsClient; אם הוא לא מותקן, הסקריפט יפתח את דף ההורדה הרשמי.
+5. בחר את Galaxy Buds3 FE ופעל לפי אשף החיבור.
+6. אם החיבור נכשל, הפעל את `Run-Diagnostics.bat`, ואז שלח את הפלט שמוצג.
 
 ## מה עובד בממשק הזה
 - ממשק RTL בעברית שמכוון ל-Galaxy Buds3 FE.
@@ -37,6 +38,7 @@
 ## מבנה הקבצים
 - `index.html` — הממשק העברי.
 - `Start-Studio.bat` — פותח את הממשק.
+- `Open-Buds-Control.bat` — פותח את GalaxyBudsClient אם הוא מותקן; אחרת פותח את עמוד ההורדה הרשמי.
 - `Install-Windows.bat` — מתקין את GalaxyBudsClient באמצעות winget או פותח את עמוד ההורדה.
 - `Check-Buds-Connection.ps1` — אבחון Bluetooth והתקני Buds.
 - `Run-Diagnostics.bat` — הפעלת כלי האבחון בלחיצה כפולה.
