@@ -25,6 +25,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $tag = "5.2.1"
           $assetName = "GalaxyBudsClient_Windows_64bit_Portable.exe"
+          $packageExeName = "GalaxyBudsStudio3.0.exe"
           $expectedSha = "81888b58900e648f4f7cafd2299a674e369fde81b4b36698070708a4c32c5565"
 
           $release = Invoke-RestMethod -Uri "https://api.github.com/repos/timschneeb/GalaxyBudsClient/releases/tags/$tag" -Headers @{
@@ -38,33 +39,33 @@ jobs:
 
           $packageDir = Join-Path $env:GITHUB_WORKSPACE "offline-package"
           New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
-          $exePath = Join-Path $packageDir $assetName
+          $downloadPath = Join-Path $packageDir $assetName
           Write-Host "Downloading verified upstream Windows portable app ($([math]::Round($asset.size / 1MB)) MB)"
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $exePath -Headers @{
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $downloadPath -Headers @{
             "User-Agent" = "GalaxyBudsStudio-Offline-Packager"
           }
 
-          $actualSha = (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $actualSha = (Get-FileHash -LiteralPath $downloadPath -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualSha -ne $expectedSha) {
-            Remove-Item -LiteralPath $exePath -Force
+            Remove-Item -LiteralPath $downloadPath -Force
             throw "SHA-256 verification failed. Downloaded executable was deleted."
           }
+          $exePath = Join-Path $packageDir $packageExeName
+          Move-Item -LiteralPath $downloadPath -Destination $exePath
 
-          Copy-Item "Buds3FE-Windows-Installer/Install-and-Run.bat" $packageDir
-          Copy-Item "Buds3FE-Windows-Installer/Install-and-Run.ps1" $packageDir
           Copy-Item "Buds3FE-Windows-Installer/README-HE.txt" $packageDir
           Copy-Item "Buds3FE-Windows-Installer/SOURCE-AND-LICENSE.txt" $packageDir
-
           Invoke-WebRequest -Uri "https://raw.githubusercontent.com/timschneeb/GalaxyBudsClient/5.2.1/LICENSE" -OutFile (Join-Path $packageDir "LICENSE-GPL-3.0.txt")
 
           @(
             "Galaxy Buds Studio 3.0 - Windows 11 Offline",
             "",
-            "הורד פעם אחת את קובץ ה-ZIP המלא, חלץ את כל התוכן והפעל Install-and-Run.bat.",
-            "לאחר ההורדה והחילוץ, התוכנה מתקשרת עם האוזניות מקומית דרך Bluetooth ואינה צריכה אינטרנט להפעלה.",
+            "1. חלץ את כל תוכן קובץ ה-ZIP.",
+            "2. פתח את GalaxyBudsStudio3.0.exe. אין צורך ב-BAT או PowerShell.",
+            "לאחר ההורדה והחילוץ התוכנה מתקשרת עם האוזניות מקומית דרך Bluetooth.",
             "",
-            "מנוע Bluetooth: GalaxyBudsClient v5.2.1, קובץ Windows נייד ועצמאי.",
-            "SHA-256 של קובץ המנוע אומת מול הערך שפורסם בשחרור הרשמי.",
+            "מנוע Bluetooth: GalaxyBudsClient v5.2.1, ללא שינוי בקוד המנוע.",
+            "SHA-256 של קובץ המנוע המקורי נבדק מול הערך שפורסם בשחרור הרשמי.",
             "תמיכת Galaxy Buds3 FE מסומנת על ידי המפתחים כלא נבדקה; לא ניתן להבטיח שכל הפקדים יעבדו.",
             "זהו פרויקט צד שלישי ולא מוצר רשמי של Samsung. רישיון GPL-3.0 כלול.",
             "",
@@ -72,7 +73,7 @@ jobs:
           ) | Set-Content -LiteralPath (Join-Path $packageDir "RELEASE-NOTES-HE.txt") -Encoding UTF8
 
           @(
-            "$actualSha  $assetName"
+            "$actualSha  $assetName (renamed to $packageExeName inside the ZIP)"
           ) | Set-Content -LiteralPath (Join-Path $packageDir "SHA256SUMS.txt") -Encoding ASCII
 
           $zipPath = Join-Path $env:GITHUB_WORKSPACE "GalaxyBudsStudio3.0-Windows11-Offline.zip"
