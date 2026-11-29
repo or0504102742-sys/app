@@ -1,0 +1,69 @@
+מדריך GitHub בעברית - Galaxy Buds Studio
+========================================
+
+מה זה GitHub?
+GitHub הוא אתר לשמירת קוד, מעקב אחר שינויים ובניית תוכנות. הוא דורש אינטרנט לצורך העלאת הקוד והורדת תוצרי הבנייה. התוכנה שנוצרת בחבילת Offline אמורה לפעול במחשב ללא אינטרנט לאחר ההורדה.
+
+הדרך הפשוטה: GitHub Desktop
+---------------------------
+1. היכנס לכתובת https://desktop.github.com והתקן GitHub Desktop.
+2. פתח את התוכנה והתחבר לחשבון GitHub שלך.
+3. אם כבר יש לך מאגר (Repository): בחר File > Clone Repository, חפש את המאגר שלך, בחר תיקייה במחשב ולחץ Clone.
+4. חלץ את חבילת הפרויקט והעתק את תוכן תיקיית GalaxyBudsStudio_Offline_Project לתוך תיקיית המאגר המקומית ש-GitHub Desktop יצר. שמור גם את התיקייה הנסתרת .github ואת התוכן שבתוכה.
+5. חזור ל-GitHub Desktop. תראה את הקבצים החדשים/המעודכנים בחלון Changes.
+6. בתיבה Summary כתוב למשל: Add Galaxy Buds Studio source and offline build workflow.
+7. לחץ Commit to main.
+8. לחץ Push origin כדי להעלות את השינויים ל-GitHub.
+
+אם אין לך מאגר עדיין
+--------------------
+1. ב-GitHub Desktop בחר File > New Repository.
+2. תן שם למאגר, למשל GalaxyBudsStudio, ובחר תיקייה מקומית.
+3. לחץ Create repository.
+4. העתק לתיקיית המאגר את כל קובצי הפרויקט שחולצו מה-ZIP.
+5. בצע Commit to main ואז לחץ Publish repository.
+6. בחר Private אם אינך רוצה שהקוד יהיה גלוי לציבור. אם בוחרים Public, כל אחד יכול לצפות בקוד.
+
+איך מקבלים את קובץ ה-EXE העצמאי מ-GitHub
+---------------------------------------
+1. ודא שבתיקיית המאגר קיימים הקובץ .github/workflows/build-windows11.yml ותיקיית src.
+2. אחרי Push, GitHub יתחיל להריץ בנייה אוטומטית. אפשר גם להפעיל ידנית: פתח את המאגר באתר GitHub > Actions > Build Galaxy Buds Studio - Windows 11 Offline > Run workflow.
+3. היכנס להרצה האחרונה שמופיעה בראש הרשימה. המתן עד שהמצב יהיה ירוק וכתוב Success.
+4. בתחתית עמוד ההרצה מצא את אזור Artifacts.
+5. לחץ על GalaxyBudsStudio-Windows11-Offline כדי להוריד ZIP של קובץ ההפעלה וקובץ בדיקת SHA-256.
+6. חלץ את ה-ZIP במחשב Windows 11 והפעל את GalaxyBudsStudio.exe.
+
+מה פירוש Offline כאן?
+---------------------
+- העלאת קוד ל-GitHub, הרצת GitHub Actions והורדת התוצר דורשות אינטרנט.
+- תהליך הבנייה ב-GitHub מושך את רכיבי .NET הנדרשים על שרת הבנייה.
+- לאחר הורדת ZIP הבנייה העצמאית וחילוצו, קובץ ההפעלה self-contained מיועד לפעול ב-Windows 11 x64 ללא התקנת .NET נוספת וללא אינטרנט.
+- Bluetooth עצמו הוא חיבור מקומי למכשיר, ולא דורש אינטרנט.
+
+בדיקת תקינות ZIP (אופציונלי)
+----------------------------
+ב-PowerShell, בתיקייה שבה נמצאים קובץ ה-ZIP וקובץ ה-SHA256, הרץ:
+Get-FileHash .\GalaxyBudsStudio-Windows11-Offline.zip -Algorithm SHA256
+השווה את הערך שמופיע מול הערך שבקובץ GalaxyBudsStudio-Windows11-Offline.sha256.txt.
+
+מונחים פשוטים
+--------------
+Repository / מאגר: התיקייה המקוונת שבה נשמר הפרויקט.
+Commit: צילום מצב של השינויים, יחד עם הודעה קצרה.
+Push: העלאת ה-Commit מה-PC ל-GitHub.
+Actions: מערכת האוטומציה של GitHub, שמריצה את תהליך הבנייה.
+Workflow: הוראות אוטומטיות שמורות בקובץ YAML.
+Artifact: קובץ התוצאה ש-GitHub מאפשר להוריד מהרצת הבנייה.
+
+אבטחה
+-----
+- אל תעלה סיסמאות, מפתחות גישה, קובצי Bluetooth אישיים או מידע פרטי למאגר.
+- בדוק אם המאגר Private או Public לפני העלאת קוד.
+- אל תשתף עם אחרים קישור להורדה של Artifact אם אינך רוצה שיקבלו את התוכנה.
+
+קישורים שימושיים
+----------------
+GitHub: https://github.com
+GitHub Desktop: https://desktop.github.com
+מדריך GitHub Desktop: https://docs.github.com/en/desktop
+מדריך GitHub Actions: https://docs.github.com/en/actions
