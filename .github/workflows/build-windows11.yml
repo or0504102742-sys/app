@@ -1,0 +1,76 @@
+name: Build Galaxy Buds Studio - Windows 11 Offline
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'docs/**'
+      - 'README-HE.txt'
+      - '.github/workflows/build-windows11.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish self-contained Windows x64 executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet publish src/GalaxyBudsStudio.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o publish/win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
+
+      - name: Assemble offline ZIP and checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $PWD 'dist/stage'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item 'publish/win-x64/*' $stage -Recurse -Force
+          Copy-Item 'README-HE.txt' (Join-Path $stage 'קרא-אותי-תחילה.txt') -Force
+          Copy-Item 'docs/מדריך-מפורט.pdf' (Join-Path $stage 'מדריך-מפורט.pdf') -Force
+          Copy-Item 'docs/מדריך-GitHub-בעברית.txt' (Join-Path $stage 'מדריך-GitHub-בעברית.txt') -Force
+          @(
+            'Galaxy Buds Studio - Windows 11 Offline',
+            '',
+            'חלץ את כל הקבצים והפעל את GalaxyBudsStudio.exe.',
+            'לא נדרשת התקנת .NET נוספת. חיבור Bluetooth מקומי אינו דורש אינטרנט.',
+            '',
+            'הערה: מהדורת אב-טיפוס. פעולות מדיה ל-Windows ושמירת פרופילים מקומיים פעילות.',
+            'פקודות ANC/EQ/נעילת מגע ואירועי מגע מהאוזניות אינן ממומשות או מאומתות במהדורה זו.'
+          ) | Set-Content -LiteralPath (Join-Path $stage 'הוראות-הפעלה.txt') -Encoding UTF8
+          New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
+          $zip = 'dist/GalaxyBudsStudio-Windows11-Offline.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal -Force
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  GalaxyBudsStudio-Windows11-Offline.zip" | Set-Content -LiteralPath 'dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt' -Encoding ASCII
+
+      - name: Upload offline ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyBudsStudio-Windows11-Offline
+          path: |
+            dist/GalaxyBudsStudio-Windows11-Offline.zip
+            dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt
+          if-no-files-found: error
+          retention-days: 30
