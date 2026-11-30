@@ -5,7 +5,7 @@ namespace GalaxyBudsStudio.Services;
 
 public sealed record BluetoothDeviceEntry(string Name, ulong Address)
 {
-    public string AddressText => BluetoothNative.FormatAddress(Address);
+    public string AddressText => BluetoothRfcommClient.FormatAddress(Address);
     public override string ToString() => $"{Name}  ·  {AddressText}";
 }
 
