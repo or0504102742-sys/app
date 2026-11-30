@@ -23,11 +23,16 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel VerticalAlignment="Center">
      <TextBlock Text="Galaxy Buds3 FE" FontSize="25" FontWeight="Bold"/>
-     <TextBlock x:Name="ConnectionStatus" Text="האוזניות מנוהלות דרך הגדרות Bluetooth של Windows" Foreground="#5E6475" FontSize="14" Margin="0,7,0,13"/>
+     <TextBlock x:Name="ConnectionStatus" Text="טוען התקני Bluetooth..." Foreground="#5E6475" FontSize="14" Margin="0,7,0,8"/>
+     <ComboBox x:Name="DevicePicker" MinWidth="300" DisplayMemberPath="Name" Margin="0,0,0,8"/>
+     <WrapPanel>
+      <Button Content="התחבר לאוזניות" Click="Connect_Click"/>
+      <Button Content="נתק" Background="#FFFFFF" Foreground="#414BB7" Click="Disconnect_Click"/>
+     </WrapPanel>
      <WrapPanel>
       <Button Content="הגדרות Bluetooth" Click="Bluetooth_Click"/>
       <Button Content="הגדרות שמע" Background="#FFFFFF" Foreground="#414BB7" Click="Sound_Click"/>
-      <Button Content="רענן מצב" Background="#D9DCFA" Foreground="#414BB7" Click="Refresh_Click"/>
+      <Button Content="רענן התקנים" Background="#D9DCFA" Foreground="#414BB7" Click="Refresh_Click"/>
      </WrapPanel>
     </StackPanel>
     <Grid Grid.Column="1" Width="180" Height="112" Margin="24,0,12,0">
@@ -50,13 +55,13 @@
      <StackPanel>
       <TextBlock Text="מצבי שמע" FontSize="19" FontWeight="Bold"/>
       <TextBlock Text="בחר את מצב השמע המועדף לפרופיל שלך" Foreground="#777D8B" Margin="0,5,0,8"/>
-      <ComboBox x:Name="NoiseMode">
+      <ComboBox x:Name="NoiseMode" SelectionChanged="NoiseMode_SelectionChanged">
        <ComboBoxItem Content="ביטול רעשים (ANC)"/>
        <ComboBoxItem Content="צליל סביבה"/>
        <ComboBoxItem Content="כבוי"/>
       </ComboBox>
       <Border Background="#FFF4DD" CornerRadius="12" Padding="11" Margin="3,4,3,0">
-       <TextBlock Text="הבחירה נשמרת בפרופיל במחשב. פקודת שינוי מצב לאוזניות עדיין לא ממומשת." Foreground="#85621D" TextWrapping="Wrap"/>
+       <TextBlock Text="הפקודה נשלחת רק לאחר חיבור Bluetooth. התמיכה בפרוטוקול עדיין ניסיונית ודורשת בדיקה מול האוזניות." Foreground="#85621D" TextWrapping="Wrap"/>
       </Border>
      </StackPanel>
     </Border>
