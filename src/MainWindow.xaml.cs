@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
@@ -26,10 +27,17 @@ public partial class MainWindow : Window
     private readonly BluetoothRfcommClient _bluetooth = new();
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
     private string _lastBluetoothError = "לא נרשמה שגיאה.";
+    private bool _loadingAppearance = true;
+    private static readonly string AppearancePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GalaxyBudsStudio", "appearance.txt");
 
     public MainWindow()
     {
         InitializeComponent();
+        AppearanceTheme.SelectedIndex = 0;
+        AppearanceAccent.SelectedIndex = 0;
+        LoadAppearance();
+        _loadingAppearance = false;
+        ApplyAppearance();
         NoiseMode.SelectedIndex = 0;
         LongTouch.SelectedIndex = 0;
         DoubleTouch.SelectedIndex = 0;
@@ -37,6 +45,87 @@ public partial class MainWindow : Window
         Loaded += (_, _) => RefreshBluetoothDevices();
         Closed += (_, _) => _bluetooth.Dispose();
     }
+
+
+    private void Appearance_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingAppearance || AppearanceTheme.SelectedIndex < 0 || AppearanceAccent.SelectedIndex < 0) return;
+        ApplyAppearance();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AppearancePath)!);
+            File.WriteAllText(AppearancePath, $"{AppearanceTheme.SelectedIndex}\\n{AppearanceAccent.SelectedIndex}");
+        }
+        catch (Exception ex) { MessageBox.Show("לא ניתן לשמור את העדפות התצוגה: " + ex.Message, "הגדרות תצוגה", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private void LoadAppearance()
+    {
+        try
+        {
+            if (!File.Exists(AppearancePath)) return;
+            var values = File.ReadAllLines(AppearancePath);
+            if (values.Length > 0 && int.TryParse(values[0], out var theme)) AppearanceTheme.SelectedIndex = Math.Clamp(theme, 0, 1);
+            if (values.Length > 1 && int.TryParse(values[1], out var accent)) AppearanceAccent.SelectedIndex = Math.Clamp(accent, 0, 2);
+        }
+        catch { /* Use the default appearance if saved settings are unavailable. */ }
+    }
+
+    private void ApplyAppearance()
+    {
+        var dark = AppearanceTheme.SelectedIndex == 1;
+        var accent = AppearanceAccent.SelectedIndex switch
+        {
+            1 => "#7952B3",
+            2 => "#008C95",
+            _ => "#4656A8"
+        };
+        var panel = dark ? "#222936" : "#FFFFFF";
+        var background = dark ? "#171D27" : "#F4F5F8";
+        var primaryText = dark ? "#F2F4F8" : "#20232A";
+        var border = dark ? "#3A4556" : "#E2E5EB";
+        Background = BrushFrom(background);
+        ApplyThemeToTree(this, dark, accent, panel, primaryText, border);
+    }
+
+    private static SolidColorBrush BrushFrom(string color) =>
+        new((Color)ColorConverter.ConvertFromString(color));
+
+    private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel, string primaryText, string border)
+    {
+        if (node is Border card)
+        {
+            if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
+            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
+        }
+        if (node is Control control)
+        {
+            if (IsColor(control.Background, "#FFFFFF")) control.Background = BrushFrom(panel);
+            if (IsColor(control.Background, "#4656A8")) control.Background = BrushFrom(accent);
+            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923"))
+                control.Foreground = BrushFrom(primaryText);
+        }
+        if (node is TextBlock text)
+        {
+            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923"))
+                text.Foreground = BrushFrom(primaryText);
+            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5"))
+                text.Foreground = BrushFrom(accent);
+        }
+        if (node is Panel || node is ContentControl || node is Decorator || node is ScrollViewer)
+        {
+            var count = VisualTreeHelper.GetChildrenCount(node);
+            for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, border);
+        }
+        else
+        {
+            var count = VisualTreeHelper.GetChildrenCount(node);
+            for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, border);
+        }
+    }
+
+    private static bool IsColor(Brush? brush, string hex) =>
+        brush is SolidColorBrush solid && solid.Color.ToString().Equals(hex, StringComparison.OrdinalIgnoreCase);
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
