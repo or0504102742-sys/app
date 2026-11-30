@@ -19,7 +19,6 @@ $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
 $shade = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220,232,245))
 # Two stylized, tactile earbud silhouettes
 $g.FillEllipse($white,57,48,62,82)
-$g.FillRoundedRectangle
 $g.FillEllipse($white,137,48,62,82)
 $g.FillRectangle($white,72,100,31,95)
 $g.FillRectangle($white,152,100,31,95)
