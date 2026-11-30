@@ -33,6 +33,7 @@
       <Button Content="הגדרות Bluetooth" Click="Bluetooth_Click"/>
       <Button Content="הגדרות שמע" Background="#FFFFFF" Foreground="#414BB7" Click="Sound_Click"/>
       <Button Content="רענן התקנים" Background="#D9DCFA" Foreground="#414BB7" Click="Refresh_Click"/>
+      <Button Content="בדיקת אוזניות ושמירת דוח" Background="#FFFFFF" Foreground="#414BB7" Click="CreateDiagnosticReport_Click"/>
      </WrapPanel>
     </StackPanel>
     <Grid Grid.Column="1" Width="180" Height="112" Margin="24,0,12,0">
