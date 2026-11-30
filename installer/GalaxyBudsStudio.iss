@@ -26,7 +26,7 @@ SetupLogging=yes
 Name: "hebrew"; MessagesFile: "compiler:Languages\Hebrew.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "צור קיצור דרך בשולחן העבודה"; GroupDescription: "אפשרויות נוספות:"; Flags: unchecked
+Name: "desktopicon"; Description: "צור קיצור דרך בשולחן העבודה"; GroupDescription: "אפשרויות נוספות:"; Flags: checkedonce
 
 [Files]
 Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
