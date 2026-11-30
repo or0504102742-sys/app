@@ -125,7 +125,7 @@ public partial class MainWindow : Window
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
-        brush is SolidColorBrush solid && solid.Color.ToString().Equals(hex, StringComparison.OrdinalIgnoreCase);
+        brush is SolidColorBrush solid && solid.Color == (Color)ColorConverter.ConvertFromString(hex);
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
