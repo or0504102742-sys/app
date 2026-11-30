@@ -72,7 +72,7 @@ jobs:
             'פקודות ANC/EQ/נעילת מגע ואירועי מגע מהאוזניות אינן ממומשות או מאומתות במהדורה זו.'
           ) | Set-Content -LiteralPath (Join-Path $stage 'הוראות-הפעלה.txt') -Encoding UTF8
           New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
-          $iscc = Join-Path '${env:ProgramFiles(x86)}' 'Inno Setup 6/ISCC.exe'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
           if (-not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc 'installer/GalaxyBudsStudio.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
