@@ -9,6 +9,5 @@
     <AssemblyName>GalaxyBudsStudio</AssemblyName>
     <RootNamespace>GalaxyBudsStudio</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
