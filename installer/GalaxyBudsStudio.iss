@@ -1,4 +1,4 @@
-# Inno Setup 6 script: creates a fully offline Windows installer.
+; Inno Setup 6 script: creates a fully offline Windows installer.
 #define MyAppName "Galaxy Buds Studio"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "Galaxy Buds Studio Community"
