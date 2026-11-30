@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
 using GalaxyBudsStudio.Protocol;
@@ -38,6 +39,14 @@ public partial class MainWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, NavigationTabs) || NavigationTabs.SelectedContent is not UIElement page) return;
+        page.Opacity = 0;
+        page.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+    }
 
     private static void SendMediaKey(byte key)
     {
