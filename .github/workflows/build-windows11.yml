@@ -27,10 +27,6 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Generate graphical application icon
-        shell: pwsh
-        run: ./scripts/create-app-icon.ps1
-
       - name: Publish self-contained Windows x64 executable
         shell: pwsh
         run: |
