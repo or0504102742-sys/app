@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using GalaxyBudsStudio.Services;
+using GalaxyBudsStudio.Protocol;
 
 namespace GalaxyBudsStudio;
 
@@ -18,6 +20,9 @@ public partial class MainWindow : Window
     private const byte VkMediaNext = 0xB0, VkMediaPrevious = 0xB1, VkMediaPlayPause = 0xB3;
     private const byte VkVolumeMute = 0xAD, VkVolumeDown = 0xAE, VkVolumeUp = 0xAF;
 
+    private readonly BluetoothRfcommClient _bluetooth = new();
+    private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
+
     public MainWindow()
     {
         InitializeComponent();
@@ -25,6 +30,8 @@ public partial class MainWindow : Window
         LongTouch.SelectedIndex = 0;
         DoubleTouch.SelectedIndex = 0;
         Directory.CreateDirectory(ProfileDirectory);
+        Loaded += (_, _) => RefreshBluetoothDevices();
+        Closed += (_, _) => _bluetooth.Dispose();
     }
 
     private static void SendMediaKey(byte key)
@@ -41,8 +48,54 @@ public partial class MainWindow : Window
 
     private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
     private void Sound_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:sound");
-    private void Refresh_Click(object sender, RoutedEventArgs e) =>
-        ConnectionStatus.Text = "החיבור מנוהל דרך הגדרות Windows. זיהוי ישיר מתוך התוכנה עדיין לא זמין.";
+    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshBluetoothDevices();
+
+    private void RefreshBluetoothDevices()
+    {
+        try
+        {
+            _pairedDevices = BluetoothRfcommClient.FindPairedDevices()
+                .Where(d => d.Name.Contains("Buds", StringComparison.OrdinalIgnoreCase)
+                         || d.Name.Contains("Galaxy", StringComparison.OrdinalIgnoreCase)).ToArray();
+            DevicePicker.ItemsSource = _pairedDevices;
+            if (_pairedDevices.Count > 0) DevicePicker.SelectedIndex = 0;
+            ConnectionStatus.Text = _pairedDevices.Count == 0
+                ? "לא נמצאו אוזניות Galaxy מצומדות. בצע צימוד בהגדרות Bluetooth של Windows."
+                : $"נמצאו {_pairedDevices.Count} התקני Galaxy מצומדים. בחר את האוזניות ולחץ התחבר.";
+        }
+        catch (Exception ex) { ConnectionStatus.Text = "סריקת Bluetooth נכשלה: " + ex.Message; }
+    }
+
+    private void Connect_Click(object sender, RoutedEventArgs e)
+    {
+        if (DevicePicker.SelectedItem is not BluetoothDeviceEntry device)
+        { ConnectionStatus.Text = "בחר התקן Bluetooth מהרשימה."; return; }
+        try
+        {
+            _bluetooth.Connect(device.Address, Buds3FeProtocol.ServiceUuid);
+            ConnectionStatus.Text = $"נפתח ערוץ Bluetooth לאוזניות {device.Name}. הפקודות עדיין ניסיוניות ולא אומתו מול חומרה.";
+        }
+        catch (Exception ex) { ConnectionStatus.Text = "החיבור נכשל: " + ex.Message; }
+    }
+
+    private void Disconnect_Click(object sender, RoutedEventArgs e)
+    {
+        _bluetooth.Disconnect();
+        ConnectionStatus.Text = "החיבור נותק.";
+    }
+
+    private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
+        try
+        {
+            // Buds3 FE protocol enum: Off=0, ANC=1, Ambient=2.
+            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
+            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
+            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
+        }
+        catch (Exception ex) { ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message; }
+    }
 
     private static void OpenSettings(string uri)
     {
