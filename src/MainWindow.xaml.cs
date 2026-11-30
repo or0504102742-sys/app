@@ -37,6 +37,8 @@ public partial class MainWindow : Window
         Closed += (_, _) => _bluetooth.Dispose();
     }
 
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
     private static void SendMediaKey(byte key)
     {
         keybd_event(key, 0, 0, UIntPtr.Zero);
