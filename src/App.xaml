@@ -3,57 +3,48 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  StartupUri="MainWindow.xaml">
  <Application.Resources>
-  <SolidColorBrush x:Key="Bg" Color="#F4F5F8"/>
+  <SolidColorBrush x:Key="Bg" Color="#F3F4F6"/>
   <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Panel2" Color="#F0F1F5"/>
-  <SolidColorBrush x:Key="Accent" Color="#5865D8"/>
+  <SolidColorBrush x:Key="Panel2" Color="#ECEEF1"/>
+  <SolidColorBrush x:Key="Accent" Color="#4656A8"/>
   <SolidColorBrush x:Key="TextPrimary" Color="#171923"/>
-  <SolidColorBrush x:Key="TextSecondary" Color="#737887"/>
+  <SolidColorBrush x:Key="TextSecondary" Color="#666D78"/>
   <Style TargetType="Window">
    <Setter Property="FontFamily" Value="Segoe UI"/>
-   <Setter Property="Foreground" Value="#171923"/>
+   <Setter Property="Foreground" Value="#20232A"/>
   </Style>
   <Style TargetType="TextBlock">
-   <Setter Property="Foreground" Value="#20222B"/>
+   <Setter Property="Foreground" Value="#20232A"/>
   </Style>
   <Style TargetType="Button">
-   <Setter Property="Foreground" Value="#FFFFFF"/>
-   <Setter Property="Background" Value="#5865D8"/>
-   <Setter Property="Padding" Value="16,10"/>
-   <Setter Property="Margin" Value="4"/>
-   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Margin" Value="3"/>
+   <Setter Property="Padding" Value="11,6"/>
+   <Setter Property="MinHeight" Value="28"/>
    <Setter Property="FontSize" Value="13"/>
-   <Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border Background="{TemplateBinding Background}" CornerRadius="18" Padding="{TemplateBinding Padding}">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.86"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="GroupBox">
+   <Setter Property="Margin" Value="3"/>
+   <Setter Property="Padding" Value="8"/>
+   <Setter Property="Foreground" Value="#30343B"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
   <Style TargetType="ComboBox">
-   <Setter Property="Margin" Value="3,7,3,9"/>
-   <Setter Property="Padding" Value="9,7"/>
-   <Setter Property="MinWidth" Value="170"/>
-   <Setter Property="Background" Value="#F5F6FA"/>
-   <Setter Property="BorderBrush" Value="#E3E5EC"/>
-   <Setter Property="Foreground" Value="#20222B"/>
+   <Setter Property="Margin" Value="3,6,3,8"/>
+   <Setter Property="MinHeight" Value="28"/>
+   <Setter Property="MinWidth" Value="150"/>
   </Style>
   <Style TargetType="TextBox">
-   <Setter Property="Margin" Value="3,7,3,9"/>
-   <Setter Property="Padding" Value="10,8"/>
-   <Setter Property="Background" Value="#F5F6FA"/>
-   <Setter Property="Foreground" Value="#20222B"/>
-   <Setter Property="BorderBrush" Value="#E3E5EC"/>
+   <Setter Property="Margin" Value="3,6,3,8"/>
+   <Setter Property="Padding" Value="6,4"/>
+   <Setter Property="MinHeight" Value="28"/>
   </Style>
-  <Style TargetType="Slider"><Setter Property="Margin" Value="6,4,6,10"/></Style>
+  <Style TargetType="Slider">
+   <Setter Property="Margin" Value="6,4,6,10"/>
+  </Style>
+  <Style TargetType="Menu">
+   <Setter Property="Padding" Value="3"/>
+  </Style>
  </Application.Resources>
 </Application>
