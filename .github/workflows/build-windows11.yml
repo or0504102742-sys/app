@@ -27,6 +27,13 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Create application icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/Create-AppIcon.ps1
+          if (-not (Test-Path 'src/app.ico')) { throw 'Application icon was not created.' }
+
       - name: Publish self-contained Windows x64 executable
         shell: pwsh
         run: |
