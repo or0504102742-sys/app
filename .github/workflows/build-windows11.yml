@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'docs/**'
+      - 'installer/**'
       - 'README-HE.txt'
       - '.github/workflows/build-windows11.yml'
   workflow_dispatch:
@@ -40,7 +41,14 @@ jobs:
             -o publish/win-x64
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
 
-      - name: Assemble offline ZIP and checksum
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed.' }
+
+      - name: Assemble offline ZIP and Windows installer
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -64,6 +72,13 @@ jobs:
             'פקודות ANC/EQ/נעילת מגע ואירועי מגע מהאוזניות אינן ממומשות או מאומתות במהדורה זו.'
           ) | Set-Content -LiteralPath (Join-Path $stage 'הוראות-הפעלה.txt') -Encoding UTF8
           New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
+          $iscc = Join-Path '${env:ProgramFiles(x86)}' 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc 'installer/GalaxyBudsStudio.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+          if (-not (Test-Path 'dist/GalaxyBudsStudio-Setup-Windows11.exe')) { throw 'Installer EXE was not created.' }
+          $setupHash = (Get-FileHash 'dist/GalaxyBudsStudio-Setup-Windows11.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$setupHash  GalaxyBudsStudio-Setup-Windows11.exe" | Set-Content 'dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt' -Encoding ASCII
           $zip = 'dist/GalaxyBudsStudio-Windows11-Offline.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal -Force
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -76,5 +91,7 @@ jobs:
           path: |
             dist/GalaxyBudsStudio-Windows11-Offline.zip
             dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt
+            dist/GalaxyBudsStudio-Setup-Windows11.exe
+            dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt
           if-no-files-found: error
           retention-days: 30
