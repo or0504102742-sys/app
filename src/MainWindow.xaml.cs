@@ -159,3 +159,223 @@ public partial class MainWindow : Window
         keybd_event(key, 0, KeyUpFlag, UIntPtr.Zero);
     }
     private void PlayPause_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkMediaPlayPause);
+    private void Next_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkMediaNext);
+    private void Previous_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkMediaPrevious);
+    private void VolumeUp_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkVolumeUp);
+    private void VolumeDown_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkVolumeDown);
+    private void Mute_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkVolumeMute);
+
+    private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
+    private void Sound_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:sound");
+    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshBluetoothDevices();
+
+    private void RefreshBluetoothDevices()
+    {
+        try
+        {
+            _pairedDevices = BluetoothRfcommClient.FindPairedDevices()
+                .Where(d => d.Name.Contains("Buds", StringComparison.OrdinalIgnoreCase)
+                         || d.Name.Contains("Galaxy", StringComparison.OrdinalIgnoreCase)).ToArray();
+            DevicePicker.ItemsSource = _pairedDevices;
+            if (_pairedDevices.Count > 0) DevicePicker.SelectedIndex = 0;
+            ConnectionStatus.Text = _pairedDevices.Count == 0
+                ? "לא נמצאו אוזניות Galaxy מצומדות. בצע צימוד בהגדרות Bluetooth של Windows."
+                : $"נמצאו {_pairedDevices.Count} התקני Galaxy מצומדים. בחר את האוזניות ולחץ התחבר.";
+        }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "סריקת Bluetooth: " + ex;
+            ConnectionStatus.Text = "סריקת Bluetooth נכשלה: " + ex.Message;
+        }
+    }
+
+    private void Connect_Click(object sender, RoutedEventArgs e)
+    {
+        if (DevicePicker.SelectedItem is not BluetoothDeviceEntry device)
+        { ConnectionStatus.Text = "בחר התקן Bluetooth מהרשימה."; return; }
+        try
+        {
+            _bluetooth.Connect(device.Address, Buds3FeProtocol.ServiceUuid);
+            ConnectionStatus.Text = $"נפתח ערוץ Bluetooth לאוזניות {device.Name}. הפקודות עדיין ניסיוניות ולא אומתו מול חומרה.";
+        }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "חיבור RFCOMM: " + ex;
+            ConnectionStatus.Text = "החיבור נכשל: " + ex.Message;
+        }
+    }
+
+    private void Disconnect_Click(object sender, RoutedEventArgs e)
+    {
+        _bluetooth.Disconnect();
+        ConnectionStatus.Text = "החיבור נותק.";
+    }
+
+    private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
+        try
+        {
+            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
+            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
+            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
+        }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
+            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
+        }
+    }
+
+    private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<BluetoothDeviceEntry> foundDevices = Array.Empty<BluetoothDeviceEntry>();
+        string scanResult;
+        try
+        {
+            foundDevices = BluetoothRfcommClient.FindPairedDevices();
+            scanResult = $"הסריקה הסתיימה בהצלחה. נמצאו {foundDevices.Count} התקנים מצומדים.";
+        }
+        catch (Exception ex)
+        {
+            scanResult = "סריקת ההתקנים נכשלה: " + ex;
+            _lastBluetoothError = "סריקת אבחון: " + ex;
+        }
+
+        var selected = DevicePicker.SelectedItem as BluetoothDeviceEntry;
+        var report = new StringBuilder();
+        report.AppendLine("Galaxy Buds Studio - דוח אבחון");
+        report.AppendLine("================================");
+        report.AppendLine($"תאריך ושעה: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
+        report.AppendLine($"גרסת Windows: {Environment.OSVersion}");
+        report.AppendLine($"מהדורת מערכת: {RuntimeInformation.OSDescription}");
+        report.AppendLine($"ארכיטקטורת מערכת: {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")}");
+        report.AppendLine($"סביבת .NET: {RuntimeInformation.FrameworkDescription}");
+        report.AppendLine($"גרסת התוכנה: {typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "לא ידועה"}");
+        report.AppendLine();
+        report.AppendLine("[בדיקת Bluetooth]");
+        report.AppendLine(scanResult);
+        report.AppendLine($"התקנים שזוהו בסריקה: {foundDevices.Count}");
+        foreach (var device in foundDevices)
+        {
+            var maskedAddress = BluetoothRfcommClient.FormatAddress(device.Address);
+            if (maskedAddress.Length > 8) maskedAddress = "**:**:**:" + maskedAddress[^8..];
+            report.AppendLine($"- {device.Name} | כתובת מוסתרת: {maskedAddress}");
+        }
+        report.AppendLine();
+        report.AppendLine("[מצב התוכנה]");
+        report.AppendLine($"ערוץ RFCOMM פתוח לפי התוכנה: {(_bluetooth.IsConnected ? "כן" : "לא")}");
+        report.AppendLine($"התקן שנבחר בממשק: {(selected?.Name ?? "לא נבחר")}");
+        report.AppendLine($"UUID שירות שנעשה בו שימוש: {Buds3FeProtocol.ServiceUuid}");
+        report.AppendLine($"מצב שמע שנבחר בממשק: {SelectedText(NoiseMode)}");
+        report.AppendLine();
+        report.AppendLine("[שגיאה אחרונה שנרשמה]");
+        report.AppendLine(_lastBluetoothError);
+        report.AppendLine();
+        report.AppendLine("[הערות]");
+        report.AppendLine("- הדוח אינו כולל סיסמאות או תוכן אישי.");
+        report.AppendLine("- כתובות Bluetooth מוסתרות חלקית.");
+        report.AppendLine("- הדוח אינו מוכיח שהפקודות נתמכות בקושחת האוזניות.");
+        report.AppendLine("- מומלץ לצרף תיאור קצר של מה שלא עובד ואת שלבי השחזור.");
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "שמירת דוח אבחון",
+            Filter = "קובץ טקסט (*.txt)|*.txt",
+            FileName = $"GalaxyBuds-Diagnostic-{DateTime.Now:yyyyMMdd-HHmmss}.txt",
+            DefaultExt = ".txt",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, report.ToString(), new UTF8Encoding(true));
+            MessageBox.Show("דוח האבחון נשמר בהצלחה. העלה את קובץ ה-TXT לשיחה כדי שאוכל לבדוק את הממצאים.",
+                "דוח אבחון נשמר", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("שמירת הדוח נכשלה: " + ex.Message, "שגיאה", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private static void OpenSettings(string uri)
+    {
+        try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Galaxy Buds Studio", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private AppProfile CaptureProfile() => new()
+    {
+        Name = ProfileName.Text.Trim(),
+        NoiseMode = SelectedText(NoiseMode),
+        Bass = BassSlider.Value,
+        Mid = MidSlider.Value,
+        Treble = TrebleSlider.Value,
+        LongTouch = SelectedText(LongTouch),
+        DoubleTouch = SelectedText(DoubleTouch),
+        SavedAt = DateTimeOffset.Now
+    };
+
+    private static string SelectedText(ComboBox combo) =>
+        (combo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+
+    private static void SetSelection(ComboBox combo, string value)
+    {
+        foreach (var item in combo.Items.Cast<ComboBoxItem>())
+            if (string.Equals(item.Content?.ToString(), value, StringComparison.Ordinal)) { combo.SelectedItem = item; return; }
+    }
+
+    private string ProfilePath()
+    {
+        var safe = string.Join("_", (ProfileName.Text ?? "profile").Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
+        if (string.IsNullOrWhiteSpace(safe)) safe = "profile";
+        return Path.Combine(ProfileDirectory, safe + ".json");
+    }
+
+    private void SaveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var profile = CaptureProfile();
+            File.WriteAllText(ProfilePath(), JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true }));
+            ProfileStatus.Text = $"הפרופיל נשמר במחשב: {Path.GetFileName(ProfilePath())}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "שמירת פרופיל", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void LoadProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = ProfilePath();
+            if (!File.Exists(path)) { ProfileStatus.Text = "לא נמצא פרופיל בשם הזה."; return; }
+            var profile = JsonSerializer.Deserialize<AppProfile>(File.ReadAllText(path));
+            if (profile is null) { ProfileStatus.Text = "קובץ הפרופיל אינו תקין."; return; }
+            ProfileName.Text = profile.Name;
+            SetSelection(NoiseMode, profile.NoiseMode);
+            BassSlider.Value = profile.Bass; MidSlider.Value = profile.Mid; TrebleSlider.Value = profile.Treble;
+            SetSelection(LongTouch, profile.LongTouch); SetSelection(DoubleTouch, profile.DoubleTouch);
+            ProfileStatus.Text = "הפרופיל נטען. ההעדפות נטענו לממשק בלבד ולא נשלחו לאוזניות.";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "טעינת פרופיל", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void ProfilesFolder_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(ProfileDirectory);
+        Process.Start(new ProcessStartInfo("explorer.exe", ProfileDirectory) { UseShellExecute = true });
+    }
+}
+
+public sealed class AppProfile
+{
+    public string Name { get; set; } = "";
+    public string NoiseMode { get; set; } = "";
+    public double Bass { get; set; }
+    public double Mid { get; set; }
+    public double Treble { get; set; }
+    public string LongTouch { get; set; } = "";
+    public string DoubleTouch { get; set; } = "";
+    public DateTimeOffset SavedAt { get; set; }
+}
