@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern void keybd_event(byte virtualKey, byte scanCode, uint flags, UIntPtr extraInfo);
-    private const uint KeyUp = 0x0002;
+    private const uint KeyUpFlag = 0x0002;
     private const byte VkMediaNext = 0xB0, VkMediaPrevious = 0xB1, VkMediaPlayPause = 0xB3;
     private const byte VkVolumeMute = 0xAD, VkVolumeDown = 0xAE, VkVolumeUp = 0xAF;
 
@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     private static void SendMediaKey(byte key)
     {
         keybd_event(key, 0, 0, UIntPtr.Zero);
-        keybd_event(key, 0, KeyUp, UIntPtr.Zero);
+        keybd_event(key, 0, KeyUpFlag, UIntPtr.Zero);
     }
     private void PlayPause_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkMediaPlayPause);
     private void Next_Click(object sender, RoutedEventArgs e) => SendMediaKey(VkMediaNext);
