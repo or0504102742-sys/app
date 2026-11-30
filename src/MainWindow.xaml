@@ -72,6 +72,43 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="ברוך הבא ל-Galaxy Buds Studio" FontSize="25" FontWeight="Bold" Margin="0,0,0,5"/>
       <TextBlock Text="כל כלי הניהול מחולקים למסכים ייעודיים בתפריט הצדדי." Foreground="#697180" Margin="0,0,0,18"/>
+      <Border Background="#FFFFFF" CornerRadius="18" Padding="18" Margin="0,0,0,14" BorderBrush="#E2E5EB" BorderThickness="1">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+         <TextBlock Text="&#xEBAA;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#5968B5" Margin="0,0,8,0"/>
+         <TextBlock Text="מצב סוללה" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+         <TextBlock Text="נתוני Bluetooth בזמן אמת" Foreground="#687080" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"/>
+        </DockPanel>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Border Background="#F5F7FC" CornerRadius="12" Padding="14" Margin="3">
+          <StackPanel HorizontalAlignment="Center">
+           <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
+           <TextBlock Text="אוזנייה שמאלית" FontWeight="SemiBold" Margin="0,7,0,3"/>
+           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
+          </StackPanel>
+         </Border>
+         <Border Grid.Column="1" Background="#F5F7FC" CornerRadius="12" Padding="14" Margin="3">
+          <StackPanel HorizontalAlignment="Center">
+           <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
+           <TextBlock Text="אוזנייה ימנית" FontWeight="SemiBold" Margin="0,7,0,3"/>
+           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
+          </StackPanel>
+         </Border>
+         <Border Grid.Column="2" Background="#F5F7FC" CornerRadius="12" Padding="14" Margin="3">
+          <StackPanel HorizontalAlignment="Center">
+           <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
+           <TextBlock Text="נרתיק טעינה" FontWeight="SemiBold" Margin="0,7,0,3"/>
+           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
+          </StackPanel>
+         </Border>
+        </Grid>
+        <TextBlock Text="הערה: התוכנה עדיין לא מקבלת קריאת סוללה מאומתת מה-Buds3 FE. לא מוצגים אחוזים עד שתתווסף תמיכה אמיתית בפרוטוקול." Foreground="#805B20" TextWrapping="Wrap" Margin="4,12,4,0"/>
+       </StackPanel>
+      </Border>
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <Border Background="#FFFFFF" CornerRadius="14" Padding="18" Margin="4" BorderBrush="#E2E5EB" BorderThickness="1">
