@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
 using GalaxyBudsStudio.Protocol;
 
@@ -22,6 +24,7 @@ public partial class MainWindow : Window
 
     private readonly BluetoothRfcommClient _bluetooth = new();
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
+    private string _lastBluetoothError = "לא נרשמה שגיאה.";
 
     public MainWindow()
     {
@@ -63,7 +66,11 @@ public partial class MainWindow : Window
                 ? "לא נמצאו אוזניות Galaxy מצומדות. בצע צימוד בהגדרות Bluetooth של Windows."
                 : $"נמצאו {_pairedDevices.Count} התקני Galaxy מצומדים. בחר את האוזניות ולחץ התחבר.";
         }
-        catch (Exception ex) { ConnectionStatus.Text = "סריקת Bluetooth נכשלה: " + ex.Message; }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "סריקת Bluetooth: " + ex;
+            ConnectionStatus.Text = "סריקת Bluetooth נכשלה: " + ex.Message;
+        }
     }
 
     private void Connect_Click(object sender, RoutedEventArgs e)
@@ -75,7 +82,11 @@ public partial class MainWindow : Window
             _bluetooth.Connect(device.Address, Buds3FeProtocol.ServiceUuid);
             ConnectionStatus.Text = $"נפתח ערוץ Bluetooth לאוזניות {device.Name}. הפקודות עדיין ניסיוניות ולא אומתו מול חומרה.";
         }
-        catch (Exception ex) { ConnectionStatus.Text = "החיבור נכשל: " + ex.Message; }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "חיבור RFCOMM: " + ex;
+            ConnectionStatus.Text = "החיבור נכשל: " + ex.Message;
+        }
     }
 
     private void Disconnect_Click(object sender, RoutedEventArgs e)
@@ -89,12 +100,87 @@ public partial class MainWindow : Window
         if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
         try
         {
-            // Buds3 FE protocol enum: Off=0, ANC=1, Ambient=2.
             var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
             _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
             ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
         }
-        catch (Exception ex) { ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message; }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
+            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
+        }
+    }
+
+    private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<BluetoothDeviceEntry> foundDevices = Array.Empty<BluetoothDeviceEntry>();
+        string scanResult;
+        try
+        {
+            foundDevices = BluetoothRfcommClient.FindPairedDevices();
+            scanResult = $"הסריקה הסתיימה בהצלחה. נמצאו {foundDevices.Count} התקנים מצומדים.";
+        }
+        catch (Exception ex)
+        {
+            scanResult = "סריקת ההתקנים נכשלה: " + ex;
+            _lastBluetoothError = "סריקת אבחון: " + ex;
+        }
+
+        var selected = DevicePicker.SelectedItem as BluetoothDeviceEntry;
+        var report = new StringBuilder();
+        report.AppendLine("Galaxy Buds Studio - דוח אבחון");
+        report.AppendLine("================================");
+        report.AppendLine($"תאריך ושעה: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
+        report.AppendLine($"גרסת Windows: {Environment.OSVersion}");
+        report.AppendLine($"מהדורת מערכת: {RuntimeInformation.OSDescription}");
+        report.AppendLine($"ארכיטקטורת מערכת: {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")}");
+        report.AppendLine($"סביבת .NET: {RuntimeInformation.FrameworkDescription}");
+        report.AppendLine($"גרסת התוכנה: {typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "לא ידועה"}");
+        report.AppendLine();
+        report.AppendLine("[בדיקת Bluetooth]");
+        report.AppendLine(scanResult);
+        report.AppendLine($"התקנים שזוהו בסריקה: {foundDevices.Count}");
+        foreach (var device in foundDevices)
+        {
+            var maskedAddress = BluetoothRfcommClient.FormatAddress(device.Address);
+            if (maskedAddress.Length > 8) maskedAddress = "**:**:**:" + maskedAddress[^8..];
+            report.AppendLine($"- {device.Name} | כתובת מוסתרת: {maskedAddress}");
+        }
+        report.AppendLine();
+        report.AppendLine("[מצב התוכנה]");
+        report.AppendLine($"ערוץ RFCOMM פתוח לפי התוכנה: {(_bluetooth.IsConnected ? "כן" : "לא")}");
+        report.AppendLine($"התקן שנבחר בממשק: {(selected?.Name ?? "לא נבחר")}");
+        report.AppendLine($"UUID שירות שנעשה בו שימוש: {Buds3FeProtocol.ServiceUuid}");
+        report.AppendLine($"מצב שמע שנבחר בממשק: {SelectedText(NoiseMode)}");
+        report.AppendLine();
+        report.AppendLine("[שגיאה אחרונה שנרשמה]");
+        report.AppendLine(_lastBluetoothError);
+        report.AppendLine();
+        report.AppendLine("[הערות]");
+        report.AppendLine("- הדוח אינו כולל סיסמאות או תוכן אישי.");
+        report.AppendLine("- כתובות Bluetooth מוסתרות חלקית.");
+        report.AppendLine("- הדוח אינו מוכיח שהפקודות נתמכות בקושחת האוזניות.");
+        report.AppendLine("- מומלץ לצרף תיאור קצר של מה שלא עובד ואת שלבי השחזור.");
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "שמירת דוח אבחון",
+            Filter = "קובץ טקסט (*.txt)|*.txt",
+            FileName = $"GalaxyBuds-Diagnostic-{DateTime.Now:yyyyMMdd-HHmmss}.txt",
+            DefaultExt = ".txt",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, report.ToString(), new UTF8Encoding(true));
+            MessageBox.Show("דוח האבחון נשמר בהצלחה. העלה את קובץ ה-TXT לשיחה כדי שאוכל לבדוק את הממצאים.",
+                "דוח אבחון נשמר", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("שמירת הדוח נכשלה: " + ex.Message, "שגיאה", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private static void OpenSettings(string uri)
