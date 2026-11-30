@@ -196,6 +196,23 @@
       </Border>
      </StackPanel></ScrollViewer>
     </TabItem>
+    <TabItem>
+     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="מראה ותצוגה" FontWeight="SemiBold"/><TextBlock Text="ערכת נושא וצבעים" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
+      <TextBlock Text="התאמה אישית של התצוגה" FontSize="25" FontWeight="Bold"/>
+      <TextBlock Text="בחר את המראה שנוח לך. הבחירה נשמרת במחשב ותיטען גם בפעם הבאה." Foreground="#697180" Margin="0,4,0,18"/>
+      <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
+       <StackPanel>
+        <TextBlock Text="ערכת נושא" FontSize="18" FontWeight="SemiBold"/>
+        <ComboBox x:Name="AppearanceTheme" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="בהיר"/><ComboBoxItem Content="כהה"/></ComboBox>
+        <Separator Margin="0,12"/>
+        <TextBlock Text="צבע הדגשה" FontSize="18" FontWeight="SemiBold"/>
+        <ComboBox x:Name="AppearanceAccent" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="כחול סמסונג"/><ComboBoxItem Content="סגול"/><ComboBoxItem Content="טורקיז"/></ComboBox>
+        <TextBlock Text="התצוגה משתנה מיד, ללא צורך בהפעלה מחדש." Foreground="#687080" TextWrapping="Wrap" Margin="4,12,4,0"/>
+       </StackPanel>
+      </Border>
+     </StackPanel></ScrollViewer>
+    </TabItem>
    </TabControl>
   </Grid>
  </DockPanel>
