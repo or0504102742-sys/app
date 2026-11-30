@@ -22,16 +22,15 @@ for ($y=0; $y -lt $size; $y++) {
     $green = [int](72 + (82-72)*$t)
     $blue = [int](190 + (220-190)*$t)
     # Two stylized earbuds: bright curved upper stems and rounded lower stems.
-    $d = [Math]::Min(
-      (Get-SegmentDistance $x $y 22 16 18 20),
-      (Get-SegmentDistance $x $y 18 20 17 26),
-      (Get-SegmentDistance $x $y 17 26 22 32),
-      (Get-SegmentDistance $x $y 22 32 22 49),
-      (Get-SegmentDistance $x $y 42 16 46 20),
-      (Get-SegmentDistance $x $y 46 20 47 26),
-      (Get-SegmentDistance $x $y 47 26 42 32),
-      (Get-SegmentDistance $x $y 42 32 42 49)
-    )
+    $d = 100.0
+    $v = Get-SegmentDistance $x $y 22 16 18 20; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 18 20 17 26; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 17 26 22 32; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 22 32 22 49; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 42 16 46 20; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 46 20 47 26; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 47 26 42 32; if ($v -lt $d) { $d=$v }
+    $v = Get-SegmentDistance $x $y 42 32 42 49; if ($v -lt $d) { $d=$v }
     $white = $d -le 3.0
     if ($white) { $red=255; $green=255; $blue=255 }
     $dot = ((($x-22)*($x-22)+($y-25)*($y-25)) -le 3) -or ((($x-42)*($x-42)+($y-25)*($y-25)) -le 3)
