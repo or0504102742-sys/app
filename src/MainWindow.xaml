@@ -49,14 +49,14 @@
     Background="Transparent" BorderThickness="0" Padding="0">
     <TabControl.Resources>
      <Style TargetType="TabItem">
-      <Setter Property="MinHeight" Value="76"/><Setter Property="Width" Value="214"/><Setter Property="FlowDirection" Value="RightToLeft"/>
-      <Setter Property="Margin" Value="6,4"/><Setter Property="Padding" Value="14"/>
+      <Setter Property="MinHeight" Value="68"/><Setter Property="Width" Value="68"/><Setter Property="FlowDirection" Value="RightToLeft"/>
+      <Setter Property="Margin" Value="5,5"/><Setter Property="Padding" Value="0"/>
       <Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#E5E9F2"/>
-      <Setter Property="BorderThickness" Value="1"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Template">
        <Setter.Value><ControlTemplate TargetType="TabItem">
-        <Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+        <Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
          <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
         </Border>
         <ControlTemplate.Triggers>
@@ -67,8 +67,8 @@
       </Setter>
      </Style>
     </TabControl.Resources>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="סקירה כללית" FontWeight="SemiBold"/><TextBlock Text="מצב וחיבור" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="סקירה כללית – מצב האוזניות והחיבור" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="ברוך הבא ל-Galaxy Buds Studio" FontSize="25" FontWeight="Bold" Margin="0,0,0,5"/>
       <TextBlock Text="כל כלי הניהול מחולקים למסכים ייעודיים בתפריט הצדדי." Foreground="#697180" Margin="0,0,0,18"/>
@@ -84,8 +84,8 @@
       <Border Background="#FFF7E8" CornerRadius="10" Padding="12" Margin="4,12,4,0"><TextBlock Text="שים לב: לא כל האפשרויות מחוברות עדיין לפרוטוקול האוזניות. ההגדרות שמסומנות כהעדפות מקומיות נשמרות במחשב בלבד." Foreground="#805B20" TextWrapping="Wrap"/></Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="מצבי שמע" FontWeight="SemiBold"/><TextBlock Text="ANC וסביבה" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="מצבי שמע – ביטול רעשים, צליל סביבה ואקולייזר" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="מצבי שמע" FontSize="25" FontWeight="Bold"/><TextBlock Text="בחר את אופן האזנה הרצוי." Foreground="#697180" Margin="0,4,0,18"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
@@ -109,8 +109,8 @@
       </Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8D4;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="פקדי מגע" FontWeight="SemiBold"/><TextBlock Text="מחוות האוזניות" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="פקדי מגע – הגדרות והמחשת מחוות באוזניות" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE8D4;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="פקדי מגע" FontSize="25" FontWeight="Bold"/><TextBlock Text="הגדר את פעולות המחוות המועדפות עליך." Foreground="#697180" Margin="0,4,0,14"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="16" BorderBrush="#E2E5EB" BorderThickness="1">
@@ -141,8 +141,8 @@
       </Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="פרופילים" FontWeight="SemiBold"/><TextBlock Text="שמירה וטעינה" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="פרופילים – שמירה וטעינה של העדפות" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="הפרופילים שלי" FontSize="25" FontWeight="Bold"/><TextBlock Text="שמור שילובים של העדפות וחזור אליהם בכל עת." Foreground="#697180" Margin="0,4,0,18"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
@@ -162,8 +162,8 @@
       <Border Background="#FFF7E8" CornerRadius="10" Padding="12" Margin="0,14,0,0"><TextBlock Text="טעינת פרופיל מעדכנת את ההעדפות בממשק. היא אינה מבטיחה כתיבה לזיכרון האוזניות." Foreground="#805B20" TextWrapping="Wrap"/></Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="שליטה במחשב" FontWeight="SemiBold"/><TextBlock Text="מדיה ועוצמת קול" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="שליטה במחשב – פקודות מדיה ועוצמת קול" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="שליטה במחשב" FontSize="25" FontWeight="Bold"/><TextBlock Text="שלח פקודות מדיה ועוצמת קול ל-Windows." Foreground="#697180" Margin="0,4,0,18"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
@@ -183,8 +183,8 @@
       <TextBlock Text="הפקודות נשלחות למערכת Windows באמצעות מקשי מדיה." Foreground="#687080" Margin="4,12"/>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="מערכת ואבחון" FontWeight="SemiBold"/><TextBlock Text="כלים ובדיקות" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="מערכת ואבחון – כלי Windows והפקת דוח" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="מערכת ואבחון" FontSize="25" FontWeight="Bold"/><TextBlock Text="קיצורי דרך לכלי Windows והפקת דוח לצורך איתור תקלות." Foreground="#697180" Margin="0,4,0,18"/>
       <UniformGrid Columns="2">
@@ -196,8 +196,8 @@
       </Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-    <TabItem>
-     <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#4656A8" Width="38" VerticalAlignment="Center"/><StackPanel><TextBlock Text="מראה ותצוגה" FontWeight="SemiBold"/><TextBlock Text="ערכת נושא וצבעים" FontSize="11" Foreground="#747B88"/></StackPanel></StackPanel></TabItem.Header>
+    <TabItem ToolTip="מראה ותצוגה – בחירת ערכת נושא וצבע" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
+     <TabItem.Header><TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="התאמה אישית של התצוגה" FontSize="25" FontWeight="Bold"/>
       <TextBlock Text="בחר את המראה שנוח לך. הבחירה נשמרת במחשב ותיטען גם בפעם הבאה." Foreground="#697180" Margin="0,4,0,18"/>
