@@ -1,39 +1,68 @@
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Drawing
-$size = 256
-$bmp = New-Object System.Drawing.Bitmap($size, $size)
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-$g.Clear([System.Drawing.Color]::Transparent)
-$rect = New-Object System.Drawing.Rectangle(8, 8, 240, 240)
-$brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::FromArgb(40,72,190), [System.Drawing.Color]::FromArgb(115,82,220), 45)
-$path = New-Object System.Drawing.Drawing2D.GraphicsPath
-$r = 54
-$d = $r * 2
-$path.AddArc(8, 8, $d, $d, 180, 90)
-$path.AddArc(248 - $d, 8, $d, $d, 270, 90)
-$path.AddArc(248 - $d, 248 - $d, $d, $d, 0, 90)
-$path.AddArc(8, 248 - $d, $d, $d, 90, 90)
-$path.CloseFigure()
-$g.FillPath($brush, $path)
-$pen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 17)
-$pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-$pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-# Minimal graphic of two wireless earbuds
-$g.DrawArc($pen, 57, 48, 62, 126, 185, 170)
-$g.DrawLine($pen, 88, 140, 88, 198)
-$g.DrawArc($pen, 137, 48, 62, 126, 185, 170)
-$g.DrawLine($pen, 168, 140, 168, 198)
-$dot = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(210,225,255))
-$g.FillEllipse($dot, 77, 86, 22, 22)
-$g.FillEllipse($dot, 157, 86, 22, 22)
-$out = Join-Path $PSScriptRoot '..\src\app.ico'
-$hIcon = $bmp.GetHicon()
-$icon = [System.Drawing.Icon]::FromHandle($hIcon)
-$stream = [System.IO.File]::Create([System.IO.Path]::GetFullPath($out))
-$icon.Save($stream)
-$stream.Dispose()
-$icon.Dispose()
-[void][System.Runtime.InteropServices.Marshal]::Release($hIcon)
-$g.Dispose(); $bmp.Dispose(); $brush.Dispose(); $pen.Dispose(); $dot.Dispose(); $path.Dispose()
-Write-Host "Created app icon: $out"
+# Build a 64x64, 32-bit ICO directly. This avoids GDI/System.Drawing dependencies on hosted runners.
+$size = 64
+$rgba = New-Object byte[] ($size * $size * 4)
+function Get-SegmentDistance([double]$px,[double]$py,[double]$x1,[double]$y1,[double]$x2,[double]$y2) {
+    $dx = $x2 - $x1; $dy = $y2 - $y1
+    $length2 = $dx*$dx + $dy*$dy
+    $t = 0.0
+    if ($length2 -gt 0) { $t = [Math]::Max(0.0,[Math]::Min(1.0,(($px-$x1)*$dx+($py-$y1)*$dy)/$length2)) }
+    $qx = $x1 + $t*$dx; $qy = $y1 + $t*$dy
+    return [Math]::Sqrt(($px-$qx)*($px-$qx)+($py-$qy)*($py-$qy))
+}
+for ($y=0; $y -lt $size; $y++) {
+  for ($x=0; $x -lt $size; $x++) {
+    $cx = [Math]::Max(8.0,[Math]::Min(56.0,$x))
+    $cy = [Math]::Max(8.0,[Math]::Min(56.0,$y))
+    $inside = (($x-$cx)*($x-$cx)+($y-$cy)*($y-$cy)) -le 8.0*8.0
+    $i = (($y*$size)+$x)*4
+    if (-not $inside) { continue }
+    $t = ($x+$y)/(2.0*($size-1))
+    $red = [int](40 + (115-40)*$t)
+    $green = [int](72 + (82-72)*$t)
+    $blue = [int](190 + (220-190)*$t)
+    # Two stylized earbuds: bright curved upper stems and rounded lower stems.
+    $d = [Math]::Min(
+      (Get-SegmentDistance $x $y 22 16 18 20),
+      (Get-SegmentDistance $x $y 18 20 17 26),
+      (Get-SegmentDistance $x $y 17 26 22 32),
+      (Get-SegmentDistance $x $y 22 32 22 49),
+      (Get-SegmentDistance $x $y 42 16 46 20),
+      (Get-SegmentDistance $x $y 46 20 47 26),
+      (Get-SegmentDistance $x $y 47 26 42 32),
+      (Get-SegmentDistance $x $y 42 32 42 49)
+    )
+    $white = $d -le 3.0
+    if ($white) { $red=255; $green=255; $blue=255 }
+    $dot = ((($x-22)*($x-22)+($y-25)*($y-25)) -le 3) -or ((($x-42)*($x-42)+($y-25)*($y-25)) -le 3)
+    if ($dot) { $red=210; $green=225; $blue=255 }
+    $rgba[$i] = [byte]$blue
+    $rgba[$i+1] = [byte]$green
+    $rgba[$i+2] = [byte]$red
+    $rgba[$i+3] = 255
+  }
+}
+$andMask = New-Object byte[] ($size * 8)
+$pixelBytes = $rgba.Length
+$maskBytes = $andMask.Length
+$resourceBytes = 40 + $pixelBytes + $maskBytes
+$out = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\app.ico'))
+$stream = [System.IO.File]::Create($out)
+$writer = New-Object System.IO.BinaryWriter($stream)
+try {
+  $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
+  $writer.Write([byte]$size); $writer.Write([byte]$size); $writer.Write([byte]0); $writer.Write([byte]0)
+  $writer.Write([UInt16]1); $writer.Write([UInt16]32); $writer.Write([UInt32]$resourceBytes); $writer.Write([UInt32]22)
+  $writer.Write([UInt32]40); $writer.Write([Int32]$size); $writer.Write([Int32]($size*2))
+  $writer.Write([UInt16]1); $writer.Write([UInt16]32); $writer.Write([UInt32]0)
+  $writer.Write([UInt32]$pixelBytes); $writer.Write([Int32]0); $writer.Write([Int32]0)
+  $writer.Write([UInt32]0); $writer.Write([UInt32]0)
+  # DIB pixel rows are stored bottom-up.
+  for ($row=($size-1); $row -ge 0; $row--) {
+    $start=$row*$size*4
+    $writer.Write($rgba,$start,$size*4)
+  }
+  $writer.Write($andMask)
+}
+finally { $writer.Dispose(); $stream.Dispose() }
+Write-Host "Created custom application icon: $out"
