@@ -96,8 +96,8 @@ public partial class MainWindow : Window
     {
         var themeIndex = AppearanceTheme.SelectedIndex;
         var designIndex = AppearanceDesign.SelectedIndex;
-        var dark = themeIndex switch { 1 => false, 2 or 3 => true, _ => IsWindowsDarkMode() };
-        var deep = themeIndex == 3;
+        var dark = designIndex switch { 1 => true, 2 => false, _ => themeIndex switch { 1 => false, 2 or 3 => true, _ => IsWindowsDarkMode() } };
+        var deep = themeIndex == 3 || designIndex == 1;
         var accent = AppearanceAccent.SelectedIndex switch
         {
             1 => "#8064D8", 2 => "#008C95", 3 => "#149B62", 4 => "#D84A8C",
@@ -105,15 +105,20 @@ public partial class MainWindow : Window
             _ => "#0381FE"
         };
         var panel = deep ? "#171C27" : dark ? "#222936" : "#FFFFFF";
-        var background = deep ? "#090D15" : dark ? "#171D27" : "#F3F5F9";
+        var background = deep ? "#090D15" : designIndex == 2 ? "#F7FAFF" : dark ? "#171D27" : "#F3F5F9";
         var primaryText = dark ? "#F2F4F8" : "#20232A";
         var mutedText = dark ? "#B4BECE" : "#687080";
-        var border = dark ? "#3A4556" : "#E2E5EB";
+        var border = dark ? "#3A4556" : designIndex == 2 ? "#DCE8F5" : "#E2E5EB";
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
         var tint = new SolidColorBrush(Blend(accentColor, panelColor, dark ? 0.28 : 0.90));
         Background = BrushFrom(background);
-        AppHeader.Background = new LinearGradientBrush(Blend(accentColor, Colors.Black, 0.10), Blend(accentColor, panelColor, 0.16), 0);
+        AppHeader.Background = designIndex switch
+        {
+            1 => new LinearGradientBrush(Color.FromRgb(8, 13, 24), Color.FromRgb(35, 48, 68), 0),
+            3 => new SolidColorBrush(accentColor),
+            _ => new LinearGradientBrush(Blend(accentColor, Colors.Black, 0.10), Blend(accentColor, panelColor, 0.16), 0)
+        };
         AppHeader.BorderBrush = BrushFrom(accent);
         AppTitle.Foreground = Brushes.White;
         AppSubtitle.Foreground = BrushFrom("#EAF2FF");
