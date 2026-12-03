@@ -5,7 +5,7 @@
  Background="#E9EEF8" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
  WindowStyle="SingleBorderWindow" ResizeMode="CanResize">
  <Window.Resources>
-  <Style TargetType="{x:Type Button}">
+  <Style TargetType="{x:Type Button}"><Setter Property="MinHeight" Value="42"/><Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#253D66"/></Setter.Value></Setter>
    <Setter Property="MinHeight" Value="42"/>
    <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#253D66"/></Setter.Value></Setter>
    <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -36,12 +36,12 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <Style TargetType="{x:Type TextBox}">
+  <Style TargetType="{x:Type TextBox}"><Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="10,8"/><Setter Property="Margin" Value="3,7"/>
    <Setter Property="Background" Value="#F7F8FC"/><Setter Property="BorderBrush" Value="#DCE2EF"/><Setter Property="BorderThickness" Value="1"/>
   </Style>
-  <Style TargetType="{x:Type ComboBox}">
+  <Style TargetType="{x:Type ComboBox}"><Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="9,7"/><Setter Property="Margin" Value="3,7"/>
    <Setter Property="Background" Value="#F7F8FC"/><Setter Property="BorderBrush" Value="#DCE2EF"/>
@@ -70,7 +70,7 @@
    <Separator/><StatusBarItem><TextBlock Text="יישום שולחני · Windows 11 · עבודה מקומית"/></StatusBarItem>
    <StatusBarItem HorizontalAlignment="Right"><TextBlock Text="חלק מהפקדים עדיין ניסיוניים" Foreground="#8A641E"/></StatusBarItem>
   </StatusBar>
-  <Grid Margin="20">
+  <Grid Margin="20"><Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#EAF0FA" Offset="0"/><GradientStop Color="#F7F8FC" Offset="0.55"/><GradientStop Color="#E8ECF8" Offset="1"/></LinearGradientBrush></Grid.Background>
    <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#EAF0FA" Offset="0"/><GradientStop Color="#F6F7FC" Offset="0.55"/><GradientStop Color="#E8ECF8" Offset="1"/></LinearGradientBrush></Grid.Background>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <Border x:Name="AppHeader" Grid.Row="0" Background="#0D1A2D" BorderBrush="#1B3555" CornerRadius="24" Padding="22,18" Margin="0,0,0,18" BorderThickness="1">
