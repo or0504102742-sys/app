@@ -124,7 +124,7 @@ public partial class MainWindow : Window
         try
         {
             var value = Registry.GetValue(
-                @"HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
                 "AppsUseLightTheme", 1);
             return value is int setting && setting == 0;
         }
