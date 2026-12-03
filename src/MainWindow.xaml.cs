@@ -245,18 +245,11 @@ public partial class MainWindow : Window
 
     private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        try
-        {
-            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
-            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
-            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
-        }
-        catch (Exception ex)
-        {
-            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
-            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
-        }
+        // Buds3 FE ANC payload/opcode is not yet confirmed against physical hardware.
+        // Keep the selection as a local preference; never send an unverified command.
+        if (NoiseMode.SelectedIndex < 0) return;
+        if (_bluetooth.IsConnected)
+            ConnectionStatus.Text = "הבחירה נשמרה כמועדפת בממשק בלבד. שליחת ANC לא הופעלה: הפקודה עדיין דורשת אימות מול Buds3 FE פיזיות.";
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
