@@ -68,7 +68,7 @@
   </StatusBar>
   <Grid Margin="14">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-   <Border x:Name="AppHeader" Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E5EB" BorderThickness="1" CornerRadius="22" Padding="22" Margin="0,0,0,14" BorderThickness="0">
+   <Border x:Name="AppHeader" Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E5EB" CornerRadius="22" Padding="22" Margin="0,0,0,14" BorderThickness="0">
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel>
