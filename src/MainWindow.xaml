@@ -1,8 +1,8 @@
 <Window x:Class="GalaxyBudsStudio.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Galaxy Buds Studio" Height="940" Width="1500" MinHeight="720" MinWidth="1100"
- Background="#F2F5F9" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
+ Title="Galaxy Buds Studio — Buds3 FE" Height="980" Width="1580" MinHeight="780" MinWidth="1180"
+ Background="#EEF2F7" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
  WindowStyle="SingleBorderWindow" ResizeMode="CanResize">
  <Window.Resources>
   <Style TargetType="{x:Type Button}">
@@ -68,13 +68,13 @@
   </StatusBar>
   <Grid Margin="20">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-   <Border x:Name="AppHeader" Grid.Row="0" Background="#14233D" BorderBrush="#14233D" CornerRadius="26" Padding="24" Margin="0,0,0,18" BorderThickness="0">
+   <Border x:Name="AppHeader" Grid.Row="0" Background="#0D1A2D" BorderBrush="#1B3555" CornerRadius="24" Padding="22,18" Margin="0,0,0,18" BorderThickness="1">
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel>
-      <TextBlock x:Name="AppTitle" Text="Galaxy Buds Studio" FontSize="26" FontWeight="Bold" Foreground="White"/>
-      <TextBlock x:Name="AppSubtitle" Text="מרכז שליטה לאוזניות ולמחשב" Foreground="#EAF2FF" Margin="0,3,0,0"/>
-      <TextBlock x:Name="ConnectionStatus" Text="טוען התקני Bluetooth..." Foreground="#F6FAFF" Margin="0,9,0,0" TextWrapping="Wrap"/>
+      <TextBlock x:Name="AppTitle" Text="Galaxy Buds Studio" FontSize="24" FontWeight="Bold" Foreground="White"/>
+      <TextBlock x:Name="AppSubtitle" Text="מרכז חכם ל־Galaxy Buds3 FE" Foreground="#C9D9EE" FontSize="12" Margin="0,3,0,0"/>
+      <TextBlock x:Name="ConnectionStatus" Text="טוען התקני Bluetooth..." Foreground="#E5EEFB" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
      </StackPanel>
      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
       <ComboBox x:Name="DevicePicker" Width="260" DisplayMemberPath="Name" ToolTip="בחר אוזניות מצומדות"/>
@@ -88,8 +88,8 @@
     Background="Transparent" BorderThickness="0" Padding="0">
     <TabControl.Resources>
      <Style TargetType="TabItem">
-      <Setter Property="MinHeight" Value="66"/><Setter Property="Width" Value="68"/><Setter Property="FlowDirection" Value="RightToLeft"/>
-      <Setter Property="Margin" Value="5,5"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="MinHeight" Value="66"/><Setter Property="Width" Value="76"/><Setter Property="FlowDirection" Value="RightToLeft"/>
+      <Setter Property="Margin" Value="6,6"/><Setter Property="Padding" Value="0"/>
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -99,7 +99,7 @@
          <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
         </Border>
         <ControlTemplate.Triggers>
-         <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#DCEBFF"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#2875E8"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#E8F2FF"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#1683F8"/></Trigger>
          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#AAB5EF"/></Trigger>
         </ControlTemplate.Triggers>
        </ControlTemplate></Setter.Value>
@@ -109,47 +109,52 @@
     <TabItem ToolTip="סקירה כללית – מצב האוזניות והחיבור" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
      <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
-      <TextBlock Text="ברוך הבא ל-Galaxy Buds Studio" FontSize="28" FontWeight="Bold" Margin="0,0,0,5"/>
-      <TextBlock Text="כל כלי הניהול מחולקים למסכים ייעודיים בתפריט הצדדי." Foreground="#697180" Margin="0,0,0,18"/>
-      <Border CornerRadius="26" Padding="26" Margin="0,0,0,20" BorderThickness="1" BorderBrush="#D7E6FF">
-       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F5F9FF" Offset="0"/><GradientStop Color="#E4F0FF" Offset="0.58"/><GradientStop Color="#DCEBFF" Offset="1"/></LinearGradientBrush></Border.Background>
-       <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.10" Color="#4679C8"/></Border.Effect>
-       <Grid MinHeight="230">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center" Margin="4,8,12,8">
-         <Border Background="#DCEAFF" CornerRadius="20" Padding="9,4" HorizontalAlignment="Right">
-          <TextBlock Text="GALAXY BUDS3 FE" Foreground="#2468C8" FontSize="11" FontWeight="Bold"/>
+      <TextBlock Text="סקירה כללית" FontSize="29" FontWeight="Bold" Margin="0,0,0,5"/>
+      <TextBlock Text="המצב הנוכחי של האוזניות וכל הפעולות החשובות במבט אחד." Foreground="#7A899C" FontSize="13" Margin="0,0,0,18"/>
+      <Border CornerRadius="28" Padding="28" Margin="0,0,0,20" BorderThickness="1" BorderBrush="#243C5A">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#0B172A" Offset="0"/><GradientStop Color="#18365A" Offset="0.62"/><GradientStop Color="#245A8C" Offset="1"/></LinearGradientBrush></Border.Background>
+       <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="7" Opacity="0.18" Color="#183B68"/></Border.Effect>
+       <Grid MinHeight="286">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.08*"/><ColumnDefinition Width="0.92*"/></Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="5,4,20,4">
+         <Border Background="#24486E" CornerRadius="12" Padding="10,5" HorizontalAlignment="Right">
+          <TextBlock Text="SAMSUNG · GALAXY BUDS3 FE" Foreground="#D9EAFF" FontSize="10" FontWeight="Bold"/>
          </Border>
-         <TextBlock Text="הצליל שלך.&#xA;השליטה שלך." FontSize="34" FontWeight="Bold" Foreground="#12233D" Margin="0,12,0,5" TextWrapping="Wrap"/>
-         <TextBlock Text="מרכז שליטה אישי לאוזניות ולמחשב — עם פרופילים, נתוני סוללה וכלי אבחון." FontSize="14" Foreground="#50627A" TextWrapping="Wrap" MaxWidth="440"/>
-         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-          <Border Background="#FFFFFF" CornerRadius="16" Padding="10,7" Margin="0,0,7,0"><TextBlock Text="Windows 11" Foreground="#2E5E9F" FontSize="11" FontWeight="SemiBold"/></Border>
-          <Border Background="#FFFFFF" CornerRadius="12" Padding="10,7"><TextBlock Text="עבודה מקומית" Foreground="#2E5E9F" FontSize="11" FontWeight="SemiBold"/></Border>
+         <TextBlock Text="העולם שלך.&#xA;הצליל שלך." FontSize="38" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,14,0,7" TextWrapping="Wrap"/>
+         <TextBlock Text="כל מה שחשוב לאוזניות — במקום אחד. מצב שמע, מגע, סוללה, פרופילים ושליטה במחשב." FontSize="14" Foreground="#D4E3F4" TextWrapping="Wrap" MaxWidth="430"/>
+         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+          <Border Background="#24486E" CornerRadius="12" Padding="11,7" Margin="0,0,7,0"><TextBlock Text="WINDOWS 11" Foreground="#FFFFFF" FontSize="10" FontWeight="SemiBold"/></Border>
+          <Border Background="#24486E" CornerRadius="12" Padding="11,7"><TextBlock Text="עבודה מקומית" Foreground="#FFFFFF" FontSize="10" FontWeight="SemiBold"/></Border>
+         </StackPanel>
+         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+          <Button Content="התחבר לאוזניות" Click="Connect_Click" Background="#1683F8" BorderBrush="#1683F8" Foreground="White" Padding="20,11"/>
+          <Button Content="רענן התקנים" Click="Refresh_Click" Background="#294A6E" BorderBrush="#44678D" Foreground="White" Padding="16,11"/>
          </StackPanel>
         </StackPanel>
-        <Border Grid.Column="1" MaxWidth="285" MaxHeight="225" Margin="4" Background="#EAF3FF" CornerRadius="22" Padding="8">
+        <Border Grid.Column="1" Background="#F7FAFF" CornerRadius="24" Padding="8" Margin="8,2,2,2" BorderBrush="#D7E7FA" BorderThickness="1">
          <Grid>
-          <Ellipse Width="190" Height="184" Fill="#D4E7FF" Opacity="0.72" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          <Image Source="Assets/buds3fe-case.webp" Width="156" Height="156" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
-          <Image Source="Assets/buds3fe-white.webp" Width="244" Height="126" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,1,0,0"/>
+          <Ellipse Width="230" Height="230" Fill="#E2EEFC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="315" MaxHeight="250" HorizontalAlignment="Center" VerticalAlignment="Center"/>
          </Grid>
         </Border>
        </Grid>
       </Border>
-      <Border Background="#FFFFFF" CornerRadius="18" Padding="22" Margin="0,0,0,16" BorderBrush="#E2E5EB" BorderThickness="1">
+      <Border Background="#FFFFFF" CornerRadius="22" Padding="22" Margin="0,0,0,18" BorderBrush="#E1E8F0" BorderThickness="1">
        <StackPanel>
         <DockPanel Margin="0,0,0,12">
          <TextBlock Text="&#xEBAA;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#5968B5" Margin="0,0,8,0"/>
-         <TextBlock Text="מצב סוללה" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
-         <TextBlock Text="נתוני Bluetooth בזמן אמת" Foreground="#687080" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"/>
+         <TextBlock Text="מצב סוללה" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
+         <TextBlock Text="שלוש יחידות · נתונים מההתקן כאשר זמינים" Foreground="#7A899C" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"/>
         </DockPanel>
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Border Background="#F5F7FC" CornerRadius="12" Padding="14" Margin="3">
+         <Border Background="#F5F8FC" CornerRadius="17" Padding="16" Margin="4" BorderBrush="#E9EEF5" BorderThickness="1">
           <StackPanel HorizontalAlignment="Center">
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="אוזנייה שמאלית" FontWeight="SemiBold" Margin="0,7,0,3"/>
            <TextBlock x:Name="LeftBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <ProgressBar x:Name="LeftBatteryProgress" Minimum="0" Maximum="100" Value="0" Height="7" Width="132" Margin="0,9,0,5" Foreground="#1683F8" Background="#E4EAF2" BorderThickness="0"/>
+           <TextBlock Text="ממתין לעדכון Bluetooth" FontSize="10" Foreground="#7C899A"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
@@ -158,6 +163,8 @@
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="אוזנייה ימנית" FontWeight="SemiBold" Margin="0,7,0,3"/>
            <TextBlock x:Name="RightBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <ProgressBar x:Name="RightBatteryProgress" Minimum="0" Maximum="100" Value="0" Height="7" Width="132" Margin="0,9,0,5" Foreground="#1683F8" Background="#E4EAF2" BorderThickness="0"/>
+           <TextBlock Text="ממתין לעדכון Bluetooth" FontSize="10" Foreground="#7C899A"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
@@ -166,6 +173,8 @@
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="נרתיק טעינה" FontWeight="SemiBold" Margin="0,7,0,3"/>
            <TextBlock x:Name="CaseBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <ProgressBar x:Name="CaseBatteryProgress" Minimum="0" Maximum="100" Value="0" Height="7" Width="132" Margin="0,9,0,5" Foreground="#19A88A" Background="#E4EAF2" BorderThickness="0"/>
+           <TextBlock Text="ממתין לעדכון Bluetooth" FontSize="10" Foreground="#7C899A"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
@@ -175,10 +184,10 @@
       </Border>
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Border Background="#FFFFFF" CornerRadius="20" Padding="22" Margin="4" BorderBrush="#E5EAF1" BorderThickness="1">
+       <Border Background="#FFFFFF" CornerRadius="20" Padding="22" Margin="4" BorderBrush="#E1E8F0" BorderThickness="1">
         <StackPanel><TextBlock Text="&#xE702;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="#5968B5"/><TextBlock Text="חיבור האוזניות" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,4"/><TextBlock Text="בחר התקן מהרשימה למעלה והתחבר באמצעות Bluetooth." TextWrapping="Wrap" Foreground="#687080"/><Button Content="פתח הגדרות Bluetooth" Click="Bluetooth_Click" HorizontalAlignment="Right" Margin="0,12,0,0"/></StackPanel>
        </Border>
-       <Border Grid.Column="1" Background="#FFFFFF" CornerRadius="14" Padding="18" Margin="4" BorderBrush="#E2E5EB" BorderThickness="1">
+       <Border Grid.Column="1" Background="#FFFFFF" CornerRadius="20" Padding="20" Margin="4" BorderBrush="#E2E5EB" BorderThickness="1">
         <StackPanel><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="#5968B5"/><TextBlock Text="הגדרות ופרופילים" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,4"/><TextBlock Text="התאם העדפות שמע, מגע ופעולות מחשב ושמור אותן בפרופילים מקומיים." TextWrapping="Wrap" Foreground="#687080"/></StackPanel>
        </Border>
       </Grid>
@@ -188,16 +197,25 @@
     <TabItem ToolTip="מצבי שמע – ביטול רעשים, צליל סביבה ואקולייזר" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="12000">
      <TabItem.Header><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
-      <TextBlock Text="מצבי שמע" FontSize="25" FontWeight="Bold"/><TextBlock Text="בחר את אופן האזנה הרצוי." Foreground="#697180" Margin="0,4,0,18"/>
-      <Border Background="#FFFFFF" CornerRadius="14" Padding="24" BorderBrush="#E5EAF1" BorderThickness="1">
-       <StackPanel>
-        <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="#5968B5" HorizontalAlignment="Center" Margin="0,4,0,12"/>
-        <TextBlock Text="מצב ביטול רעשים וסביבה" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-        <ComboBox x:Name="NoiseMode" SelectionChanged="NoiseMode_SelectionChanged" HorizontalAlignment="Stretch" Margin="4,16">
-         <ComboBoxItem Content="ביטול רעשים (ANC)"/><ComboBoxItem Content="צליל סביבה"/><ComboBoxItem Content="כבוי"/>
-        </ComboBox>
-        <TextBlock Text="שליחת פקודת מצב השמע ניסיונית ודורשת אימות מול האוזניות." Foreground="#8A641E" TextWrapping="Wrap" HorizontalAlignment="Center"/>
-       </StackPanel>
+      <TextBlock Text="מצבי שמע" FontSize="27" FontWeight="Bold"/><TextBlock Text="בחר את אופן האזנה הרצוי." Foreground="#697180" Margin="0,4,0,18"/>
+      <Border Background="#FFFFFF" CornerRadius="24" Padding="22" BorderBrush="#E1E8F0" BorderThickness="1">
+       <Grid MinHeight="220">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="0.92*"/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
+        <Border Background="#F3F7FC" CornerRadius="20" Margin="0,0,16,0" Padding="8">
+         <Image Source="Assets/buds3fe-case.webp" Stretch="Uniform" MaxHeight="205" ToolTip="המחשת נרתיק הטעינה מתוך חבילת Buds3 FE"/>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,2,0">
+         <Border Background="#EAF3FF" CornerRadius="10" Padding="9,4" HorizontalAlignment="Right">
+          <TextBlock Text="SOUND EXPERIENCE" Foreground="#176FC7" FontSize="10" FontWeight="Bold"/>
+         </Border>
+         <TextBlock Text="מצבי שמע" FontSize="23" FontWeight="Bold" Margin="0,10,0,3"/>
+         <TextBlock Text="בחר את אופן ההאזנה המתאים לך." FontSize="13" Foreground="#7A899C" Margin="0,0,0,6"/>
+         <ComboBox x:Name="NoiseMode" SelectionChanged="NoiseMode_SelectionChanged" HorizontalAlignment="Stretch" Margin="4,12">
+          <ComboBoxItem Content="ביטול רעשים (ANC)"/><ComboBoxItem Content="צליל סביבה"/><ComboBoxItem Content="כבוי"/>
+         </ComboBox>
+         <TextBlock Text="שליחת פקודת מצב שמע היא ניסיונית ודורשת אימות מול האוזניות." Foreground="#956A20" FontSize="11" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Grid>
       </Border>
       <TextBlock Text="אקולייזר" FontSize="20" FontWeight="SemiBold" Margin="0,22,0,10"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="22" BorderBrush="#E5EAF1" BorderThickness="1">
@@ -217,19 +235,12 @@
       <Border Background="#FFFFFF" CornerRadius="14" Padding="16" BorderBrush="#E2E5EB" BorderThickness="1">
        <Grid Height="225">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
-        <Viewbox Grid.Column="0" Stretch="Uniform" Margin="12">
-         <Canvas Width="190" Height="210">
-          <Ellipse Canvas.Left="27" Canvas.Top="8" Width="58" Height="172" Fill="#DDE2F1" Stroke="#6674B5" StrokeThickness="3"/>
-          <Ellipse Canvas.Left="42" Canvas.Top="30" Width="29" Height="74" Fill="#FFFFFF" Stroke="#6674B5" StrokeThickness="2"/>
-          <Ellipse Canvas.Left="98" Canvas.Top="25" Width="58" Height="172" Fill="#DDE2F1" Stroke="#6674B5" StrokeThickness="3"/>
-          <Ellipse Canvas.Left="113" Canvas.Top="47" Width="29" Height="74" Fill="#FFFFFF" Stroke="#6674B5" StrokeThickness="2"/>
-          <Ellipse Canvas.Left="44" Canvas.Top="117" Width="24" Height="24" Fill="#5968B5"/><Ellipse Canvas.Left="115" Canvas.Top="134" Width="24" Height="24" Fill="#5968B5"/>
-          <TextBlock Canvas.Left="42" Canvas.Top="185" Text="אזור מגע" FontSize="12" Foreground="#5968B5"/>
-         </Canvas>
-        </Viewbox>
+        <Border Grid.Column="0" Background="#F2F7FD" CornerRadius="18" Padding="8" Margin="8">
+         <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxHeight="180"/>
+        </Border>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12">
-         <TextBlock Text="המחשה של אזורי המגע" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,8"/>
-         <TextBlock Text="האזורים המסומנים באיור ממחישים באופן חזותי את אזור המגע באוזניות. האיור אינו בדיקת חיישן בזמן אמת." TextWrapping="Wrap" Foreground="#687080"/>
+         <TextBlock Text="מגע באוזניות" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/>
+         <TextBlock Text="המחשת האוזניות המקורית מחבילת Buds3 FE. ניתן להתאים כאן את ההעדפות, אך שינויי מגע ישירות באוזניות אינם מאומתים עדיין." TextWrapping="Wrap" Foreground="#7A899C"/>
          <Image Source="Assets/buds3fe-white.webp" Height="82" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,10,0,0" ToolTip="המחשה מקורית של Galaxy Buds3 FE"/>
         </StackPanel>
        </Grid>
@@ -247,7 +258,7 @@
      <TabItem.Header><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="הפרופילים שלי" FontSize="25" FontWeight="Bold"/><TextBlock Text="שמור שילובים של העדפות וחזור אליהם בכל עת." Foreground="#697180" Margin="0,4,0,18"/>
-      <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
+      <Border Background="#FFFFFF" CornerRadius="20" Padding="22" BorderBrush="#E2E5EB" BorderThickness="1">
        <StackPanel>
         <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="42" Foreground="#5968B5" HorizontalAlignment="Center"/>
         <TextBlock Text="פרופיל אישי" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8"/>
