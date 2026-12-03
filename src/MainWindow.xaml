@@ -118,7 +118,7 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <StackPanel VerticalAlignment="Center" Margin="4,8,12,8">
          <Border Background="#DCEAFF" CornerRadius="20" Padding="9,4" HorizontalAlignment="Right">
-          <TextBlock Text="GALAXY BUDS3 FE" Foreground="#2468C8" FontSize="11" FontWeight="Bold" LetterSpacing="1"/>
+          <TextBlock Text="GALAXY BUDS3 FE" Foreground="#2468C8" FontSize="11" FontWeight="Bold"/>
          </Border>
          <TextBlock Text="הצליל שלך.&#xA;השליטה שלך." FontSize="29" FontWeight="Bold" Foreground="#172B49" Margin="0,12,0,5" TextWrapping="Wrap"/>
          <TextBlock Text="מרכז שליטה אישי לאוזניות ולמחשב — עם פרופילים, נתוני סוללה וכלי אבחון." FontSize="14" Foreground="#536984" TextWrapping="Wrap" MaxWidth="440"/>
