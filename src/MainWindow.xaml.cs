@@ -45,6 +45,7 @@ public partial class MainWindow : Window
             RightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
             CaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
         });
+        AppearanceDesign.SelectedIndex = 0;
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
         LoadAppearance();
@@ -62,12 +63,12 @@ public partial class MainWindow : Window
 
     private void Appearance_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingAppearance || AppearanceTheme.SelectedIndex < 0 || AppearanceAccent.SelectedIndex < 0) return;
+        if (_loadingAppearance || AppearanceDesign.SelectedIndex < 0 || AppearanceTheme.SelectedIndex < 0 || AppearanceAccent.SelectedIndex < 0) return;
         ApplyAppearance();
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(AppearancePath)!);
-            File.WriteAllText(AppearancePath, string.Join(Environment.NewLine, AppearanceTheme.SelectedIndex, AppearanceAccent.SelectedIndex));
+            File.WriteAllText(AppearancePath, string.Join(Environment.NewLine, AppearanceTheme.SelectedIndex, AppearanceAccent.SelectedIndex, AppearanceDesign.SelectedIndex));
         }
         catch (Exception ex) { MessageBox.Show("לא ניתן לשמור את העדפות התצוגה: " + ex.Message, "הגדרות תצוגה", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
@@ -86,6 +87,7 @@ public partial class MainWindow : Window
             var values = File.ReadAllLines(AppearancePath);
             if (values.Length > 0 && int.TryParse(values[0], out var theme)) AppearanceTheme.SelectedIndex = Math.Clamp(theme, 0, 3);
             if (values.Length > 1 && int.TryParse(values[1], out var accent)) AppearanceAccent.SelectedIndex = Math.Clamp(accent, 0, 8);
+            if (values.Length > 2 && int.TryParse(values[2], out var design)) AppearanceDesign.SelectedIndex = Math.Clamp(design, 0, 3);
         }
         catch { /* Use the default appearance if saved settings are unavailable. */ }
     }
@@ -93,6 +95,7 @@ public partial class MainWindow : Window
     private void ApplyAppearance()
     {
         var themeIndex = AppearanceTheme.SelectedIndex;
+        var designIndex = AppearanceDesign.SelectedIndex;
         var dark = themeIndex switch { 1 => false, 2 or 3 => true, _ => IsWindowsDarkMode() };
         var deep = themeIndex == 3;
         var accent = AppearanceAccent.SelectedIndex switch
@@ -115,7 +118,7 @@ public partial class MainWindow : Window
         AppTitle.Foreground = Brushes.White;
         AppSubtitle.Foreground = BrushFrom("#EAF2FF");
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
-        ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+        ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint, designIndex);
     }
 
 
@@ -148,10 +151,17 @@ public partial class MainWindow : Window
     private static SolidColorBrush BrushFrom(string color) => new((Color)ColorConverter.ConvertFromString(color));
 
     private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel,
-        string primaryText, string mutedText, string border, Brush accentTint)
+        string primaryText, string mutedText, string border, Brush accentTint, int designIndex)
     {
         if (node is Border card)
         {
+            card.CornerRadius = designIndex switch
+            {
+                1 => new CornerRadius(14),
+                2 => new CornerRadius(26),
+                3 => new CornerRadius(8),
+                _ => new CornerRadius(22)
+            };
             if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
             if (IsColor(card.Background, "#E9EDFF")) card.Background = accentTint;
             if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
@@ -169,7 +179,7 @@ public partial class MainWindow : Window
             if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280") || IsColor(text.Foreground, "#525B6B")) text.Foreground = BrushFrom(mutedText);
         }
         var count = VisualTreeHelper.GetChildrenCount(node);
-        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
+        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint, designIndex);
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
