@@ -14,7 +14,7 @@ public static class Buds3FeProtocol
     private const byte EndByte = 0xDD;
 
     // SPP command identifiers used by this application.
-    private const byte NoiseControls = 120;
+    private const byte NoiseControls = 0x79; // Candidate opcode from Buds3 FE reverse-engineering; hardware confirmation still required.
     private const byte Equalizer = 134;
     private const byte CustomEqualizer = 137;
     private const byte LockTouchpad = 144;
