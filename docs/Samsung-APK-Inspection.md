@@ -64,3 +64,27 @@ Equalizer preset symbols include Normal, Bass Boost, Soft, Dynamic, Clear, and T
 ## Safety and compatibility boundary
 
 The supplied Buds2 Manager APK targets a different product generation. Its UI features and symbol names are useful research leads, not a compatibility guarantee. The Galaxy Wearable APK is a companion/device-management application and should not be mistaken for the Buds3 FE manager's complete device protocol implementation.
+
+
+## Additional inspection: Galaxy Buds3 FE Manager APK supplied later
+
+The newly supplied APK filename identifies package `com.samsung.accessory.pearlmgr`, version `8.5.26070351`. Its DEX contains the model/flavor strings `FLAVOR_MODEL: pearl`, `BuildConfig.FLAVOR_model :pearl`, and a number of `Pearl_`-prefixed implementation symbols. It also explicitly contains product strings for Galaxy Buds3 FE, Galaxy Buds3, and Galaxy Buds3 Pro. This is much stronger evidence that this is the relevant Samsung manager family than the earlier Buds2 Manager APK.
+
+### More specific implementation symbols found
+
+- Noise reduction / ambient: `Pearl_RedirectMsgSetNoiseReduction`, `Pearl_RedirectMsgNoiseControls`, `Pearl_MsgNoiseControlsUpdate`, `Pearl_RedirectMsgSetAmbientMode`, `Pearl_RedirectMsgAmbientSoundLevel`
+- Touchpad: `Pearl_RedirectMsgSetTouchpadOption`, `Pearl_SetTouchpadOption`, `Pearl_RedirectMsgTouchAndHoldNoiseControls`, `Pearl_TouchControlController`
+- Equalizer: `Pearl_RedirectMsgSetEqualizerType`, `Pearl_EqualizerActivity`, `Pearl_SoundCraftEqualizerDetailActivity`
+- Battery/state: `leftBatteryLevel`, `rightBatteryLevel`, `cradleBatteryLevel`, `batteryLeft`, `batteryRight`, `batteryCase`
+- Message/event names include `NOISE_REDUCTION_MODE_UPDATE`, `MSG_ID_NOISE_CONTROLS_UPDATE`, `TOUCH_UPDATED`, `MSG_ID_STATUS_UPDATED`, `EQUALIZER_TYPE_UPDATED`, `AMBIENT_SOUND_UPDATED`, `LOCK_TOUCHPAD_UPDATED`, and `EXTENDED_STATUS_UPDATED`.
+
+The APK also contains the same accessory service UUID:
+`2e73a4ad-332d-41fc-90e2-16bef06523f2`.
+
+### Engineering conclusion
+
+This APK is now the primary Samsung reference for the project. It gives us model-family-specific class names, feature names, and event names for the exact Buds3 FE manager family. However, the current inspection extracted DEX strings and symbols only. It did not yet recover the numeric message IDs, exact serialized payload layouts, or all validation/acknowledgement rules. Those must be obtained by decompiling the relevant classes and tracing their serialization/dispatch methods before implementing writes in the Windows app.
+
+The separately supplied Galaxy Wearable APK includes product catalog strings for Galaxy Buds3 FE and the same UUID, but appears to be the broader companion application; the pearl manager APK is the more relevant source for feature control.
+
+Do not treat symbol names or UI labels as proof that a command has been correctly implemented. Keep the Buds3 FE-specific protocol and battery parsing isolated, and verify every write/read-back against a physical headset.
