@@ -125,7 +125,7 @@
           <StackPanel HorizontalAlignment="Center">
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="אוזנייה שמאלית" FontWeight="SemiBold" Margin="0,7,0,3"/>
-           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock x:Name="LeftBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
@@ -133,7 +133,7 @@
           <StackPanel HorizontalAlignment="Center">
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="אוזנייה ימנית" FontWeight="SemiBold" Margin="0,7,0,3"/>
-           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock x:Name="RightBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
@@ -141,12 +141,12 @@
           <StackPanel HorizontalAlignment="Center">
            <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#5968B5"/>
            <TextBlock Text="נרתיק טעינה" FontWeight="SemiBold" Margin="0,7,0,3"/>
-           <TextBlock Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
+           <TextBlock x:Name="CaseBatteryValue" Text="לא זמין" FontSize="17" FontWeight="Bold" Foreground="#8A641E"/>
            <TextBlock Text="ממתין לנתון מההתקן" FontSize="11" Foreground="#687080" TextWrapping="Wrap" TextAlignment="Center"/>
           </StackPanel>
          </Border>
         </Grid>
-        <TextBlock Text="הערה: התוכנה עדיין לא מקבלת קריאת סוללה מאומתת מה-Buds3 FE. לא מוצגים אחוזים עד שתתווסף תמיכה אמיתית בפרוטוקול." Foreground="#805B20" TextWrapping="Wrap" Margin="4,12,4,0"/>
+        <TextBlock Text="נתוני הסוללה מתעדכנים כאשר האוזניות שולחות מסגרת מצב נתמכת דרך ערוץ Bluetooth. ערך שאינו נשלח מהאוזניות יוצג כ״לא זמין״." Foreground="#805B20" TextWrapping="Wrap" Margin="4,12,4,0"/>
        </StackPanel>
       </Border>
       <Grid>
