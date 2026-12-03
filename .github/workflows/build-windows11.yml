@@ -2,6 +2,16 @@ name: Build Galaxy Buds Studio - Windows 11 Offline
 
 on:
   push:
+    branches: [ main, rebuild/galaxy-vision-2026 ]
+    paths:
+      - 'src/**'
+      - 'artwork/**'
+      - 'scripts/**'
+      - 'docs/**'
+      - 'installer/**'
+      - 'README-HE.txt'
+      - '.github/workflows/build-windows11.yml'
+  pull_request:
     branches: [ main ]
     paths:
       - 'src/**'

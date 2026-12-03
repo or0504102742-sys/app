@@ -2,10 +2,12 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Galaxy Buds Studio — Buds3 FE" Height="980" Width="1580" MinHeight="780" MinWidth="1180"
- Background="#EEF2F7" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
+ Background="#E9EEF8" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
  WindowStyle="SingleBorderWindow" ResizeMode="CanResize">
  <Window.Resources>
   <Style TargetType="{x:Type Button}">
+   <Setter Property="MinHeight" Value="42"/>
+   <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#253D66"/></Setter.Value></Setter>
    <Setter Property="FontFamily" Value="Segoe UI"/>
    <Setter Property="FontSize" Value="13"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
@@ -19,7 +21,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="{x:Type Button}">
-      <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11" Padding="{TemplateBinding Padding}">
+      <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -35,10 +37,12 @@
    </Setter>
   </Style>
   <Style TargetType="{x:Type TextBox}">
+   <Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="10,8"/><Setter Property="Margin" Value="3,7"/>
    <Setter Property="Background" Value="#F7F8FC"/><Setter Property="BorderBrush" Value="#DCE2EF"/><Setter Property="BorderThickness" Value="1"/>
   </Style>
   <Style TargetType="{x:Type ComboBox}">
+   <Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="9,7"/><Setter Property="Margin" Value="3,7"/>
    <Setter Property="Background" Value="#F7F8FC"/><Setter Property="BorderBrush" Value="#DCE2EF"/>
   </Style>
@@ -66,7 +70,7 @@
    <Separator/><StatusBarItem><TextBlock Text="יישום שולחני · Windows 11 · עבודה מקומית"/></StatusBarItem>
    <StatusBarItem HorizontalAlignment="Right"><TextBlock Text="חלק מהפקדים עדיין ניסיוניים" Foreground="#8A641E"/></StatusBarItem>
   </StatusBar>
-  <Grid Margin="20">
+  <Grid Margin="20"><Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#EAF0FA" Offset="0"/><GradientStop Color="#F7F8FC" Offset="0.58"/><GradientStop Color="#E7ECF8" Offset="1"/></LinearGradientBrush></Grid.Background>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <Border x:Name="AppHeader" Grid.Row="0" Background="#0D1A2D" BorderBrush="#1B3555" CornerRadius="24" Padding="22,18" Margin="0,0,0,18" BorderThickness="1">
     <Grid>
@@ -99,7 +103,7 @@
          <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
         </Border>
         <ControlTemplate.Triggers>
-         <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#E8F2FF"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#1683F8"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#E5ECFF"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#1683F8"/></Trigger>
          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#AAB5EF"/></Trigger>
         </ControlTemplate.Triggers>
        </ControlTemplate></Setter.Value>
@@ -313,15 +317,23 @@
      <TabItem.Header><TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="התאמה אישית של התצוגה" FontSize="25" FontWeight="Bold"/>
-      <TextBlock Text="בחר את המראה שנוח לך. הבחירה נשמרת במחשב ותיטען גם בפעם הבאה." Foreground="#697180" Margin="0,4,0,18"/>
+      <TextBlock Text="בחר סגנון ממשק, מצב בהיר או כהה וצבע הדגשה. כל הבחירות נשמרות מקומית במחשב." Foreground="#697180" Margin="0,4,0,18"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
        <StackPanel>
+        <TextBlock Text="סגנון עיצוב" FontSize="18" FontWeight="SemiBold"/>
+        <ComboBox x:Name="AppearanceDesign" SelectionChanged="Appearance_SelectionChanged">
+         <ComboBoxItem Content="Galaxy Vision – גלקסי עשיר"/>
+         <ComboBoxItem Content="Dark Studio – סטודיו כהה"/>
+         <ComboBoxItem Content="Crystal Light – בהיר וזכוכיתי"/>
+         <ComboBoxItem Content="Minimal – מינימליסטי"/>
+        </ComboBox>
+        <Separator Margin="0,12"/>
         <TextBlock Text="ערכת נושא" FontSize="18" FontWeight="SemiBold"/>
-        <ComboBox x:Name="AppearanceTheme" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="בהיר"/><ComboBoxItem Content="כהה"/><ComboBoxItem Content="שחור עמוק"/></ComboBox>
+        <ComboBox x:Name="AppearanceTheme" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="אוטומטי לפי Windows"/><ComboBoxItem Content="בהיר"/><ComboBoxItem Content="כהה"/><ComboBoxItem Content="שחור עמוק"/></ComboBox>
         <Separator Margin="0,12"/>
         <TextBlock Text="צבע הדגשה" FontSize="18" FontWeight="SemiBold"/>
         <ComboBox x:Name="AppearanceAccent" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="כחול גלקסי"/><ComboBoxItem Content="סגול גלקסי"/><ComboBoxItem Content="טורקיז"/><ComboBoxItem Content="ירוק אמרלד"/><ComboBoxItem Content="ורוד"/><ComboBoxItem Content="כתום"/><ComboBoxItem Content="אדום קורל"/><ComboBoxItem Content="אפור גרפיט"/><ComboBoxItem Content="כחול קרח"/></ComboBox>
-        <TextBlock Text="בחירת צבע מהירה" FontSize="16" FontWeight="SemiBold" Margin="4,14,4,6"/><WrapPanel HorizontalAlignment="Center" Margin="0,2,0,8"><Button Content="●" Tag="0" Background="#0381FE" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כחול גלקסי" Click="AccentPreset_Click"/><Button Content="●" Tag="1" Background="#8064D8" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="סגול גלקסי" Click="AccentPreset_Click"/><Button Content="●" Tag="2" Background="#008C95" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="טורקיז" Click="AccentPreset_Click"/><Button Content="●" Tag="3" Background="#149B62" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="ירוק אמרלד" Click="AccentPreset_Click"/><Button Content="●" Tag="4" Background="#D84A8C" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="ורוד" Click="AccentPreset_Click"/><Button Content="●" Tag="5" Background="#D68B00" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כתום" Click="AccentPreset_Click"/><Button Content="●" Tag="6" Background="#F06464" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="אדום קורל" Click="AccentPreset_Click"/><Button Content="●" Tag="7" Background="#596579" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="אפור גרפיט" Click="AccentPreset_Click"/><Button Content="●" Tag="8" Background="#4D9BCB" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כחול קרח" Click="AccentPreset_Click"/></WrapPanel><TextBlock Text="התצוגה משתנה מיד בכל המסכים, ללא צורך בהפעלה מחדש. ניתן לשנות את גודל החלון ולהתאים אותו למסך." Foreground="#687080" TextWrapping="Wrap" Margin="4,12,4,0"/>
+        <TextBlock Text="בחירת צבע מהירה" FontSize="16" FontWeight="SemiBold" Margin="4,14,4,6"/><WrapPanel HorizontalAlignment="Center" Margin="0,2,0,8"><Button Content="●" Tag="0" Background="#0381FE" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כחול גלקסי" Click="AccentPreset_Click"/><Button Content="●" Tag="1" Background="#8064D8" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="סגול גלקסי" Click="AccentPreset_Click"/><Button Content="●" Tag="2" Background="#008C95" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="טורקיז" Click="AccentPreset_Click"/><Button Content="●" Tag="3" Background="#149B62" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="ירוק אמרלד" Click="AccentPreset_Click"/><Button Content="●" Tag="4" Background="#D84A8C" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="ורוד" Click="AccentPreset_Click"/><Button Content="●" Tag="5" Background="#D68B00" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כתום" Click="AccentPreset_Click"/><Button Content="●" Tag="6" Background="#F06464" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="אדום קורל" Click="AccentPreset_Click"/><Button Content="●" Tag="7" Background="#596579" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="אפור גרפיט" Click="AccentPreset_Click"/><Button Content="●" Tag="8" Background="#4D9BCB" Foreground="White" FontSize="22" Width="42" Height="42" Padding="0" ToolTip="כחול קרח" Click="AccentPreset_Click"/></WrapPanel><TextBlock Text="במצב אוטומטי, צבעי היישום עוקבים אחר מצב האפליקציות של Windows. ניתן לבחור ערכה ידנית בכל עת." Foreground="#687080" TextWrapping="Wrap" Margin="4,12,4,0"/>
        </StackPanel>
       </Border>
      </StackPanel></ScrollViewer>
