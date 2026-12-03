@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'src/**'
+      - 'artwork/**'
       - 'scripts/**'
       - 'docs/**'
       - 'installer/**'
@@ -26,6 +27,27 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+
+      - name: Restore original Buds3 FE artwork from bundled assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parts = @(
+            'artwork/base64-01.txt',
+            'artwork/base64-02.txt',
+            'artwork/base64-03.txt',
+            'artwork/base64-04.txt'
+          )
+          $encoded = ($parts | ForEach-Object { (Get-Content -LiteralPath $_ -Raw).Trim() }) -join ''
+          $zipBytes = [Convert]::FromBase64String($encoded)
+          $zipPath = Join-Path $PWD 'artwork/buds3fe-artwork.zip'
+          [System.IO.File]::WriteAllBytes($zipPath, $zipBytes)
+          $assetsDir = Join-Path $PWD 'src/Assets'
+          New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
+          Expand-Archive -LiteralPath $zipPath -DestinationPath $assetsDir -Force
+          foreach ($asset in @('buds3fe-white.webp', 'buds3fe-case.webp')) {
+            if (-not (Test-Path (Join-Path $assetsDir $asset))) { throw "Missing artwork asset: $asset" }
+          }
 
       - name: Create application icon
         shell: pwsh
