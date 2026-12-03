@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using GalaxyBudsStudio.Protocol;
 
 namespace GalaxyBudsStudio.Services;
 
@@ -18,6 +19,7 @@ public sealed class BluetoothRfcommClient : IDisposable
     private const int SocketError = -1;
     private IntPtr _socket = IntPtr.Zero;
     private static int _winsockStarted;
+    public event Action<BudsBatteryStatus>? BatteryUpdated;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SockAddrBth
@@ -86,6 +88,9 @@ public sealed class BluetoothRfcommClient : IDisposable
 
     [DllImport("Ws2_32.dll", EntryPoint = "send", SetLastError = true)]
     private static extern int SendSocket(IntPtr socket, byte[] buffer, int length, int flags);
+
+    [DllImport("Ws2_32.dll", EntryPoint = "recv", SetLastError = true)]
+    private static extern int ReceiveSocket(IntPtr socket, byte[] buffer, int length, int flags);
 
     [DllImport("Ws2_32.dll", EntryPoint = "closesocket", SetLastError = true)]
     private static extern int CloseSocket(IntPtr socket);
@@ -177,6 +182,22 @@ public sealed class BluetoothRfcommClient : IDisposable
             var error = WSAGetLastError();
             Disconnect();
             throw new Win32Exception(error, $"החיבור לשירות האוזניות נכשל (שגיאת Bluetooth {error}). ודא שהאוזניות מצומדות ואינן מחוברות לאפליקציה אחרת.");
+        }
+
+        var connectedSocket = _socket;
+        _ = Task.Run(() => ReceiveLoop(connectedSocket));
+    }
+
+    private void ReceiveLoop(IntPtr socket)
+    {
+        var parser = new Buds3FeStreamParser();
+        var buffer = new byte[2048];
+        while (socket != IntPtr.Zero && socket == _socket)
+        {
+            var count = ReceiveSocket(socket, buffer, buffer.Length, 0);
+            if (count <= 0) break;
+            foreach (var status in parser.Feed(buffer.AsSpan(0, count)))
+                BatteryUpdated?.Invoke(status);
         }
     }
 
