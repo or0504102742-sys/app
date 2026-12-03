@@ -33,6 +33,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
+        {
+            LeftBatteryValue.Text = status.Left is int left ? $"{left}%" : "לא זמין";
+            RightBatteryValue.Text = status.Right is int right ? $"{right}%" : "לא זמין";
+            CaseBatteryValue.Text = status.Case is int caseLevel ? $"{caseLevel}%" : "לא זמין";
+        });
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
         LoadAppearance();
@@ -196,7 +202,7 @@ public partial class MainWindow : Window
         try
         {
             _bluetooth.Connect(device.Address, Buds3FeProtocol.ServiceUuid);
-            ConnectionStatus.Text = $"נפתח ערוץ Bluetooth לאוזניות {device.Name}. הפקודות עדיין ניסיוניות ולא אומתו מול חומרה.";
+            ConnectionStatus.Text = $"מחובר לערוץ Bluetooth של {device.Name}. ממתין לנתוני סוללה מהאוזניות; פקודות שליטה עדיין דורשות אימות.";
         }
         catch (Exception ex)
         {
