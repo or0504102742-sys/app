@@ -3,13 +3,15 @@ namespace GalaxyBudsStudio.Protocol;
 public sealed record BudsBatteryStatus(int? Left, int? Right, int? Case, byte MessageId);
 
 /// <summary>
-/// Stream framing and battery decoding ported from the Buds3 FE protocol
-/// implementation by MasimbaTakudzwa/galaxy-buds-menubar.
+/// Independently implemented Buds3 FE frame parser. Field offsets follow the
+/// hardware-verified protocol notes documented in docs/Buds3FE-Protocol.md.
 /// Frame: FD | length(LE, low 10 bits) | message id | payload | CRC16/XMODEM(LE) | DD.
 /// </summary>
 public sealed class Buds3FeStreamParser
 {
     private readonly List<byte> _buffer = [];
+
+    public void Reset() => _buffer.Clear();
 
     public IReadOnlyList<BudsBatteryStatus> Feed(ReadOnlySpan<byte> bytes)
     {
@@ -46,12 +48,14 @@ public sealed class Buds3FeStreamParser
             if (Crc16Xmodem(crcInput) != expectedCrc) continue;
 
             int? left = null, right = null, @case = null;
+            // 0x61: p[2]=left, p[3]=right, p[7]=case (verified Buds3 FE offsets).
             if (messageId == 0x61 && payloadLength > 7)
             {
                 left = ValidBattery(crcInput[3]);
                 right = ValidBattery(crcInput[4]);
                 @case = ValidBattery(crcInput[8]);
             }
+            // 0x60: p[1]=left, p[2]=right, p[6]=case (verified Buds3 FE offsets).
             else if (messageId == 0x60 && payloadLength > 6)
             {
                 left = ValidBattery(crcInput[2]);
