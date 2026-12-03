@@ -313,9 +313,17 @@
      <TabItem.Header><TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="#4656A8" HorizontalAlignment="Center" VerticalAlignment="Center"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
       <TextBlock Text="התאמה אישית של התצוגה" FontSize="25" FontWeight="Bold"/>
-      <TextBlock Text="ערכת Galaxy Vision מתאימה את צבעי הממשק למערכת Windows, או מאפשרת בחירה ידנית. ההעדפה נשמרת במחשב." Foreground="#697180" Margin="0,4,0,18"/>
+      <TextBlock Text="בחר סגנון ממשק, מצב בהיר או כהה וצבע הדגשה. כל הבחירות נשמרות מקומית במחשב." Foreground="#697180" Margin="0,4,0,18"/>
       <Border Background="#FFFFFF" CornerRadius="14" Padding="20" BorderBrush="#E2E5EB" BorderThickness="1">
        <StackPanel>
+        <TextBlock Text="סגנון עיצוב" FontSize="18" FontWeight="SemiBold"/>
+        <ComboBox x:Name="AppearanceDesign" SelectionChanged="Appearance_SelectionChanged">
+         <ComboBoxItem Content="Galaxy Vision – גלקסי עשיר"/>
+         <ComboBoxItem Content="Dark Studio – סטודיו כהה"/>
+         <ComboBoxItem Content="Crystal Light – בהיר וזכוכיתי"/>
+         <ComboBoxItem Content="Minimal – מינימליסטי"/>
+        </ComboBox>
+        <Separator Margin="0,12"/>
         <TextBlock Text="ערכת נושא" FontSize="18" FontWeight="SemiBold"/>
         <ComboBox x:Name="AppearanceTheme" SelectionChanged="Appearance_SelectionChanged"><ComboBoxItem Content="אוטומטי לפי Windows"/><ComboBoxItem Content="בהיר"/><ComboBoxItem Content="כהה"/><ComboBoxItem Content="שחור עמוק"/></ComboBox>
         <Separator Margin="0,12"/>
