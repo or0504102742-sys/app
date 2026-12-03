@@ -70,7 +70,7 @@
    <Separator/><StatusBarItem><TextBlock Text="יישום שולחני · Windows 11 · עבודה מקומית"/></StatusBarItem>
    <StatusBarItem HorizontalAlignment="Right"><TextBlock Text="חלק מהפקדים עדיין ניסיוניים" Foreground="#8A641E"/></StatusBarItem>
   </StatusBar>
-  <Grid Margin="20" Background="#F2F5FB">
+  <Grid Margin="20"><Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#EAF0FA" Offset="0"/><GradientStop Color="#F7F8FC" Offset="0.58"/><GradientStop Color="#E7ECF8" Offset="1"/></LinearGradientBrush></Grid.Background>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <Border x:Name="AppHeader" Grid.Row="0" Background="#0D1A2D" BorderBrush="#1B3555" CornerRadius="24" Padding="22,18" Margin="0,0,0,18" BorderThickness="1">
     <Grid>
