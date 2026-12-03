@@ -55,7 +55,8 @@ public partial class MainWindow : Window
         DoubleTouch.SelectedIndex = 0;
         Directory.CreateDirectory(ProfileDirectory);
         Loaded += (_, _) => RefreshBluetoothDevices();
-        Closed += (_, _) => _bluetooth.Dispose();
+        SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
+        Closed += (_, _) => { SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged; _bluetooth.Dispose(); };
     }
 
 
@@ -83,7 +84,7 @@ public partial class MainWindow : Window
         {
             if (!File.Exists(AppearancePath)) return;
             var values = File.ReadAllLines(AppearancePath);
-            if (values.Length > 0 && int.TryParse(values[0], out var theme)) AppearanceTheme.SelectedIndex = Math.Clamp(theme, 0, 2);
+            if (values.Length > 0 && int.TryParse(values[0], out var theme)) AppearanceTheme.SelectedIndex = Math.Clamp(theme, 0, 3);
             if (values.Length > 1 && int.TryParse(values[1], out var accent)) AppearanceAccent.SelectedIndex = Math.Clamp(accent, 0, 8);
         }
         catch { /* Use the default appearance if saved settings are unavailable. */ }
@@ -92,8 +93,8 @@ public partial class MainWindow : Window
     private void ApplyAppearance()
     {
         var themeIndex = AppearanceTheme.SelectedIndex;
-        var dark = themeIndex != 0;
-        var deep = themeIndex == 2;
+        var dark = themeIndex switch { 1 => false, 2 or 3 => true, _ => IsWindowsDarkMode() };
+        var deep = themeIndex == 3;
         var accent = AppearanceAccent.SelectedIndex switch
         {
             1 => "#8064D8", 2 => "#008C95", 3 => "#149B62", 4 => "#D84A8C",
@@ -115,6 +116,25 @@ public partial class MainWindow : Window
         AppSubtitle.Foreground = BrushFrom("#EAF2FF");
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
         ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+    }
+
+
+    private static bool IsWindowsDarkMode()
+    {
+        try
+        {
+            var value = Registry.GetValue(
+                @"HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                "AppsUseLightTheme", 1);
+            return value is int setting && setting == 0;
+        }
+        catch { return false; }
+    }
+
+    private void SystemPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (AppearanceTheme.SelectedIndex != 0) return;
+        Dispatcher.BeginInvoke(new Action(ApplyAppearance));
     }
 
     private static Color Blend(Color source, Color target, double amount)
