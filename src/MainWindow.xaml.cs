@@ -225,12 +225,41 @@ public partial class MainWindow : Window
 
     private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // The Buds3 FE command ID and payload are not yet verified against a physical device.
-        // Keep this selection as a local preference; never transmit an unverified write command.
         if (NoiseMode.SelectedIndex < 0) return;
         ConnectionStatus.Text = _bluetooth.IsConnected
-            ? "העדפת מצב השמע עודכנה בממשק בלבד. שליחה לאוזניות תופעל לאחר אימות הפרוטוקול."
-            : "העדפת מצב השמע עודכנה בממשק בלבד. התחבר לאוזניות לקבלת נתוני מצב.";
+            ? "מצב השמע נבחר. לחץ על ״שלח מצב לאוזניות״ כדי לבצע בדיקת פקודה ניסיונית."
+            : "מצב השמע נשמר כהעדפה מקומית. התחבר לאוזניות לפני שליחת פקודה.";
+    }
+
+    private void SendNoiseMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_bluetooth.IsConnected)
+        {
+            MessageBox.Show("תחילה יש להתחבר לאוזניות באמצעות Bluetooth.", "אין חיבור",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // Candidate mapping from the reverse-engineered Buds3 FE protocol notes:
+        // Off=0, ANC=1, Ambient=2. This write has not yet been verified on this user's headset.
+        var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, 2 => 0, _ => -1 };
+        if (mode < 0) return;
+
+        var confirm = MessageBox.Show(
+            "הפקודה תישלח לאוזניות כבדיקת תאימות ניסיונית. המיפוי טרם אומת על Buds3 FE שלך. להמשיך?",
+            "שליחת פקודת Bluetooth ניסיונית", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
+            ConnectionStatus.Text = "הפקודה הניסיונית נשלחה. בדוק אם מצב השמע השתנה באוזניות.";
+        }
+        catch (Exception ex)
+        {
+            _lastBluetoothError = "שליחת מצב שמע: " + ex;
+            ConnectionStatus.Text = "שליחת הפקודה נכשלה: " + ex.Message;
+        }
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
