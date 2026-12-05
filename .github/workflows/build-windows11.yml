@@ -2,7 +2,7 @@ name: Build Galaxy Buds Studio - Windows 11 Offline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, design/galaxy-buds-studio-direction-01 ]
     paths:
       - 'src/**'
       - 'artwork/**'
