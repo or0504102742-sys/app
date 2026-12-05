@@ -214,7 +214,8 @@
          <ComboBox x:Name="NoiseMode" SelectionChanged="NoiseMode_SelectionChanged" HorizontalAlignment="Stretch" Margin="4,12">
           <ComboBoxItem Content="ביטול רעשים (ANC)"/><ComboBoxItem Content="צליל סביבה"/><ComboBoxItem Content="כבוי"/>
          </ComboBox>
-         <TextBlock Text="בחירת מצב השמע נשמרת כהעדפה מקומית בלבד. שליחה לאוזניות חסומה עד לאימות הפקודה מול Buds3 FE אמיתיות." Foreground="#956A20" FontSize="11" TextWrapping="Wrap"/>
+         <Button Content="שלח מצב לאוזניות · בדיקה ניסיונית" Click="SendNoiseMode_Click" HorizontalAlignment="Right" Margin="4,12,4,4" Padding="16,9" Background="#1683F8" BorderBrush="#1683F8" Foreground="White"/>
+         <TextBlock Text="הפקודה מבוססת על מיפוי מועמד ממחקר הפרוטוקול. היא תישלח רק לאחר אישור מפורש; יש לבדוק את התוצאה מול האוזניות." Foreground="#956A20" FontSize="11" TextWrapping="Wrap"/>
         </StackPanel>
        </Grid>
       </Border>
