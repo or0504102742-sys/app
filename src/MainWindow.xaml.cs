@@ -225,18 +225,12 @@ public partial class MainWindow : Window
 
     private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        try
-        {
-            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
-            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
-            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
-        }
-        catch (Exception ex)
-        {
-            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
-            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
-        }
+        // The Buds3 FE command ID and payload are not yet verified against a physical device.
+        // Keep this selection as a local preference; never transmit an unverified write command.
+        if (NoiseMode.SelectedIndex < 0) return;
+        ConnectionStatus.Text = _bluetooth.IsConnected
+            ? "העדפת מצב השמע עודכנה בממשק בלבד. שליחה לאוזניות תופעל לאחר אימות הפרוטוקול."
+            : "העדפת מצב השמע עודכנה בממשק בלבד. התחבר לאוזניות לקבלת נתוני מצב.";
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
