@@ -1,0 +1,62 @@
+name: Build Galaxy Buds Windows Studio
+
+on:
+  push:
+    branches:
+      - rebuild/galaxy-buds-windows-studio
+    paths:
+      - 'GalaxyBuds-Windows-Studio/**'
+      - '.github/workflows/build-galaxy-buds-windows-studio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate package structure
+        shell: pwsh
+        run: |
+          $required = @(
+            'GalaxyBuds-Windows-Studio/Start-Studio.bat',
+            'GalaxyBuds-Windows-Studio/README.md',
+            'GalaxyBuds-Windows-Studio/app/index.html',
+            'GalaxyBuds-Windows-Studio/app/server.ps1',
+            'GalaxyBuds-Windows-Studio/app/scripts/Check-Buds-Connection.ps1',
+            'GalaxyBuds-Windows-Studio/app/scripts/Install-Windows.bat',
+            'GalaxyBuds-Windows-Studio/app/scripts/Open-Buds-Control.bat',
+            'GalaxyBuds-Windows-Studio/app/scripts/Run-Diagnostics.bat'
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path $file -PathType Leaf)) { throw "Missing required file: $file" }
+          }
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'GalaxyBuds-Windows-Studio/app/server.ps1'),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+          $html = Get-Content 'GalaxyBuds-Windows-Studio/app/index.html' -Raw
+          if ($html -notmatch '<html lang="he" dir="rtl">') { throw 'Hebrew RTL document marker missing' }
+          Write-Host 'Package structure and PowerShell syntax validated.'
+
+      - name: Create offline ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path 'GalaxyBuds-Windows-Studio' -DestinationPath 'dist/GalaxyBuds-Windows-Studio-Windows11.zip' -CompressionLevel Optimal
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyBuds-Windows-Studio-Windows11
+          path: dist/GalaxyBuds-Windows-Studio-Windows11.zip
+          if-no-files-found: error
+          retention-days: 30
