@@ -35,17 +35,17 @@ public partial class MainWindow : Window
         InitializeComponent();
         _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
         {
-            LeftBatteryValue.Text = status.Left is int left ? $"{left}%" : "לא זמין";
-            RightBatteryValue.Text = status.Right is int right ? $"{right}%" : "לא זמין";
-            CaseBatteryValue.Text = status.Case is int caseLevel ? $"{caseLevel}%" : "לא זמין";
-            LeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
-            RightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
-            CaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
-            LeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
-            RightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
-            CaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
+            LeftBatteryValue.Text = status.LeftBattery is int left ? $"{left}%" : "לא זמין";
+            RightBatteryValue.Text = status.RightBattery is int right ? $"{right}%" : "לא זמין";
+            CaseBatteryValue.Text = status.CaseBattery is int caseLevel ? $"{caseLevel}%" : "לא זמין";
+            LeftBatteryProgress.Value = Math.Clamp(status.LeftBattery ?? 0, 0, 100);
+            RightBatteryProgress.Value = Math.Clamp(status.RightBattery ?? 0, 0, 100);
+            CaseBatteryProgress.Value = Math.Clamp(status.CaseBattery ?? 0, 0, 100);
+            LeftBatteryProgress.Opacity = status.LeftBattery.HasValue ? 1.0 : 0.28;
+            RightBatteryProgress.Opacity = status.RightBattery.HasValue ? 1.0 : 0.28;
+            CaseBatteryProgress.Opacity = status.CaseBattery.HasValue ? 1.0 : 0.28;
         });
-        AppearanceTheme.SelectedIndex = 0;
+        AppearanceTheme.SelectedIndex = 1; // Samsung-inspired dark theme by default
         AppearanceAccent.SelectedIndex = 0;
         LoadAppearance();
         _loadingAppearance = false;
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
         AppTitle.Foreground = Brushes.White;
         AppSubtitle.Foreground = BrushFrom("#EAF2FF");
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
-        ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+        ApplyThemeToTree(this, dark, deep, accent, panel, primaryText, mutedText, border, tint);
     }
 
     private static Color Blend(Color source, Color target, double amount)
@@ -127,29 +127,47 @@ public partial class MainWindow : Window
 
     private static SolidColorBrush BrushFrom(string color) => new((Color)ColorConverter.ConvertFromString(color));
 
-    private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel,
+    private static void ApplyThemeToTree(DependencyObject node, bool dark, bool deep, string accent, string panel,
         string primaryText, string mutedText, string border, Brush accentTint)
     {
         if (node is Border card)
         {
             if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
+            if (IsColor(card.Background, "#F7F9FD") || IsColor(card.Background, "#EDF3FA"))
+                card.Background = dark ? BrushFrom(deep ? "#202938" : "#293444") : BrushFrom("#F7F9FD");
             if (IsColor(card.Background, "#E9EDFF")) card.Background = accentTint;
-            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
+            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")
+                || IsColor(card.BorderBrush, "#E1E7F0") || IsColor(card.BorderBrush, "#E8EDF4"))
+                card.BorderBrush = BrushFrom(border);
         }
         if (node is Control control)
         {
             if (IsColor(control.Background, "#FFFFFF")) control.Background = BrushFrom(panel);
-            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")) control.Background = BrushFrom(accent);
-            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")) control.Foreground = BrushFrom(primaryText);
+            if (IsColor(control.Background, "#F7F9FD") || IsColor(control.Background, "#EDF3FA"))
+                control.Background = dark ? BrushFrom(deep ? "#202938" : "#293444") : BrushFrom("#F7F9FD");
+            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")
+                || IsColor(control.Background, "#0381FE")) control.Background = BrushFrom(accent);
+            if (IsColor(control.BorderBrush, "#DCE5F0") || IsColor(control.BorderBrush, "#E1E7F0"))
+                control.BorderBrush = BrushFrom(border);
+            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")
+                || IsColor(control.Foreground, "#172235") || IsColor(control.Foreground, "#243248"))
+                control.Foreground = BrushFrom(primaryText);
         }
         if (node is TextBlock text)
         {
-            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")) text.Foreground = BrushFrom(primaryText);
-            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")) text.Foreground = BrushFrom(accent);
-            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280") || IsColor(text.Foreground, "#525B6B")) text.Foreground = BrushFrom(mutedText);
+            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")
+                || IsColor(text.Foreground, "#172235") || IsColor(text.Foreground, "#243248"))
+                text.Foreground = BrushFrom(primaryText);
+            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")
+                || IsColor(text.Foreground, "#2876C7") || IsColor(text.Foreground, "#2E7BC1"))
+                text.Foreground = BrushFrom(accent);
+            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280")
+                || IsColor(text.Foreground, "#525B6B") || IsColor(text.Foreground, "#718096")
+                || IsColor(text.Foreground, "#8492A6") || IsColor(text.Foreground, "#8794A7"))
+                text.Foreground = BrushFrom(mutedText);
         }
         var count = VisualTreeHelper.GetChildrenCount(node);
-        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
+        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, deep, accent, panel, primaryText, mutedText, border, accentTint);
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
@@ -225,18 +243,10 @@ public partial class MainWindow : Window
 
     private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        try
-        {
-            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
-            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
-            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
-        }
-        catch (Exception ex)
-        {
-            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
-            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
-        }
+        if (NoiseMode.SelectedIndex < 0) return;
+        ConnectionStatus.Text = _bluetooth.IsConnected
+            ? "הבחירה נשמרה כהעדפה בממשק בלבד. שליטה ישירה באוזניות תופעל לאחר אימות פרוטוקול."
+            : "הבחירה נשמרה כהעדפה מקומית במחשב בלבד.";
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
