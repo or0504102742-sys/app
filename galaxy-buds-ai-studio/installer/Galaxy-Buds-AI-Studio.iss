@@ -29,7 +29,7 @@ Name: "hebrew"; MessagesFile: "compiler:Languages\Hebrew.isl"
 Name: "desktopicon"; Description: "יצירת קיצור דרך בשולחן העבודה"; GroupDescription: "קיצורי דרך:"; Flags: unchecked
 
 [Files]
-Source: "galaxy-buds-ai-studio\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: ".gitignore,BUILD-INFO.txt"
+Source: "..\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: ".gitignore,BUILD-INFO.txt,installer\*"
 
 [Icons]
 Name: "{group}\Galaxy Buds AI Studio"; Filename: "{sys}\cmd.exe"; Parameters: "/c """"{app}\Start-Studio.bat"""""; WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 167
