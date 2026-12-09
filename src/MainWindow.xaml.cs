@@ -167,7 +167,7 @@ public partial class MainWindow : Window
                 text.Foreground = BrushFrom(mutedText);
         }
         var count = VisualTreeHelper.GetChildrenCount(node);
-        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
+        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, deep, accent, panel, primaryText, mutedText, border, accentTint);
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
