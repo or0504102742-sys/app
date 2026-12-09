@@ -1,104 +1,172 @@
+using System;
+using System.Collections.Generic;
+
 namespace GalaxyBudsStudio.Protocol;
 
-public sealed record BudsBatteryStatus(int? Left, int? Right, int? Case, byte MessageId);
+public sealed record BudsTelemetryStatus(
+    int? LeftBattery,
+    int? RightBattery,
+    int? CaseBattery,
+    int? NoiseControlMode,
+    bool? LeftInEar,
+    bool? RightInEar,
+    byte MessageId
+);
 
 /// <summary>
-/// Incremental parser for the hardware-verified Galaxy Buds3 FE battery frames.
-/// Frame: FD | length(LE, low 10 bits) | message id | payload | CRC16/XMODEM(LE) | DD.
-/// Length counts message id + payload + CRC. CRC covers message id + payload.
+/// Incremental, bounded-memory parser for the hardware-verified Buds3 FE status frames.
+/// Frame: FD | length (little-endian, low 10 bits) | message ID | payload | CRC16/XMODEM (LE) | DD.
+/// Length counts message ID + payload + CRC. CRC covers message ID + payload.
 /// </summary>
 public sealed class Buds3FeStreamParser
 {
     private const byte StartByte = 0xFD;
     private const byte EndByte = 0xDD;
-    private const int HeaderSize = 3;
-    private const int TrailerSize = 3; // CRC16 + end marker
-    private const int MaxFrameSize = 1027; // 3-byte header + max 1021-byte body + 3-byte trailer
+    private const int MaximumFrameSize = 1027;
 
-    private readonly List<byte> _buffer = [];
+    private byte[] _buffer;
+    private int _head;
+    private int _tail;
+    private int _count;
 
-    public void Reset() => _buffer.Clear();
-
-    public IReadOnlyList<BudsBatteryStatus> Feed(ReadOnlySpan<byte> bytes)
+    public Buds3FeStreamParser(int capacity = 4096)
     {
-        // Keep the parser bounded even if a peer sends an endless stream without a valid frame.
-        if (bytes.Length > MaxFrameSize * 4)
-            bytes = bytes[^ (MaxFrameSize * 4)..];
+        if (capacity < 16)
+            throw new ArgumentOutOfRangeException(nameof(capacity), "Buffer capacity must be at least 16 bytes.");
+
+        _buffer = new byte[Math.Max(capacity, MaximumFrameSize)];
+    }
+
+    public void Reset()
+    {
+        _head = 0;
+        _tail = 0;
+        _count = 0;
+    }
+
+    public IReadOnlyList<BudsTelemetryStatus> Feed(ReadOnlySpan<byte> bytes)
+    {
+        var results = new List<BudsTelemetryStatus>();
 
         foreach (var value in bytes)
-            _buffer.Add(value);
-
-        var results = new List<BudsBatteryStatus>();
-
-        while (true)
         {
-            while (_buffer.Count > 0 && _buffer[0] != StartByte)
-                _buffer.RemoveAt(0);
+            EnsureCapacityForOneByte();
+            _buffer[_tail] = value;
+            _tail = (_tail + 1) % _buffer.Length;
+            _count++;
 
-            if (_buffer.Count < HeaderSize)
-                break;
-
-            var length = (_buffer[1] | (_buffer[2] << 8)) & 0x03FF;
-            if (length < 3)
+            while (TryReadFrame(out var status))
             {
-                _buffer.RemoveAt(0);
-                continue;
+                if (status is not null)
+                    results.Add(status);
             }
-
-            var frameSize = length + 4;
-            if (_buffer.Count < frameSize)
-                break;
-
-            if (_buffer[frameSize - 1] != EndByte)
-            {
-                _buffer.RemoveAt(0);
-                continue;
-            }
-
-            var messageId = _buffer[3];
-            var payloadLength = length - 3;
-            var crcOffset = 4 + payloadLength;
-            var expectedCrc = (ushort)(_buffer[crcOffset] | (_buffer[crcOffset + 1] << 8));
-            var crcInput = _buffer.GetRange(3, 1 + payloadLength).ToArray();
-
-            if (Crc16Xmodem(crcInput) != expectedCrc)
-            {
-                // Discard only the start byte so a valid frame nested after noise can be found.
-                _buffer.RemoveAt(0);
-                continue;
-            }
-
-            _buffer.RemoveRange(0, frameSize);
-
-            int? left = null;
-            int? right = null;
-            int? @case = null;
-
-            // Offsets are relative to payload; crcInput[0] is the message ID.
-            // 0x60 STATUS_UPDATED: p[1]=left, p[2]=right, p[6]=case.
-            if (messageId == 0x60 && payloadLength >= 7)
-            {
-                left = ValidBattery(crcInput[2]);
-                right = ValidBattery(crcInput[3]);
-                @case = ValidBattery(crcInput[7]);
-            }
-            // 0x61 EXTENDED_STATUS_UPDATED: p[2]=left, p[3]=right, p[7]=case.
-            else if (messageId == 0x61 && payloadLength >= 8)
-            {
-                left = ValidBattery(crcInput[3]);
-                right = ValidBattery(crcInput[4]);
-                @case = ValidBattery(crcInput[8]);
-            }
-
-            if (messageId is 0x60 or 0x61)
-                results.Add(new BudsBatteryStatus(left, right, @case, messageId));
         }
 
-        // A partial frame may be retained between Feed calls, but never let junk grow unbounded.
-        if (_buffer.Count > MaxFrameSize)
-            _buffer.RemoveRange(0, _buffer.Count - MaxFrameSize);
-
         return results;
+    }
+
+    private bool TryReadFrame(out BudsTelemetryStatus? status)
+    {
+        status = null;
+
+        // Discard noise before the next frame marker.
+        while (_count > 0 && Peek(0) != StartByte)
+            Drop(1);
+
+        if (_count < 4)
+            return false;
+
+        var length = (Peek(1) | (Peek(2) << 8)) & 0x03FF;
+        if (length < 3)
+        {
+            Drop(1);
+            return true;
+        }
+
+        var frameSize = length + 4;
+        if (frameSize > MaximumFrameSize)
+        {
+            Drop(1);
+            return true;
+        }
+
+        if (_count < frameSize)
+            return false;
+
+        if (Peek(frameSize - 1) != EndByte)
+        {
+            Drop(1);
+            return true;
+        }
+
+        var payloadLength = length - 3;
+        var crcInput = new byte[1 + payloadLength];
+        for (var i = 0; i < crcInput.Length; i++)
+            crcInput[i] = Peek(3 + i);
+
+        var crcOffset = 4 + payloadLength;
+        var expectedCrc = (ushort)(Peek(crcOffset) | (Peek(crcOffset + 1) << 8));
+        if (Crc16Xmodem(crcInput) != expectedCrc)
+        {
+            // Keep searching from the next byte; do not trust a bad frame boundary.
+            Drop(1);
+            return true;
+        }
+
+        var messageId = crcInput[0];
+        int? left = null;
+        int? right = null;
+        int? caseBattery = null;
+
+        // Offsets below are verified against Buds3 FE status-frame captures.
+        // crcInput[0] is the message ID; payload starts at crcInput[1].
+        if (messageId == 0x60 && payloadLength >= 7)
+        {
+            left = ValidBattery(crcInput[2]);       // payload[1]
+            right = ValidBattery(crcInput[3]);      // payload[2]
+            caseBattery = ValidBattery(crcInput[7]); // payload[6]
+        }
+        else if (messageId == 0x61 && payloadLength >= 8)
+        {
+            left = ValidBattery(crcInput[3]);        // payload[2]
+            right = ValidBattery(crcInput[4]);       // payload[3]
+            caseBattery = ValidBattery(crcInput[8]); // payload[7]
+        }
+
+        Drop(frameSize);
+
+        if (messageId is 0x60 or 0x61)
+        {
+            // Noise mode and in-ear offsets are intentionally null until verified
+            // from Buds3 FE captures; never display guessed telemetry as real.
+            status = new BudsTelemetryStatus(left, right, caseBattery, null, null, null, messageId);
+        }
+
+        return true;
+    }
+
+    private byte Peek(int offset) => _buffer[(_head + offset) % _buffer.Length];
+
+    private void Drop(int amount)
+    {
+        _head = (_head + amount) % _buffer.Length;
+        _count -= amount;
+        if (_count == 0)
+            _head = _tail;
+    }
+
+    private void EnsureCapacityForOneByte()
+    {
+        if (_count < _buffer.Length)
+            return;
+
+        var newBuffer = new byte[_buffer.Length * 2];
+        for (var i = 0; i < _count; i++)
+            newBuffer[i] = Peek(i);
+
+        _buffer = newBuffer;
+        _head = 0;
+        _tail = _count;
     }
 
     private static int? ValidBattery(byte value) => value is >= 1 and <= 100 ? value : null;
