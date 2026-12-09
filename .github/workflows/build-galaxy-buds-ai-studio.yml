@@ -39,17 +39,21 @@ jobs:
       - name: Install Inno Setup compiler
         shell: pwsh
         run: |
-          $iscc = Join-Path $env:ProgramFiles(x86) 'Inno Setup 6\ISCC.exe'
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $iscc = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) {
             choco install innosetup --yes --no-progress
           }
-          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler was not found.' }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler was not found at $iscc" }
           "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build Windows installer
         shell: pwsh
         run: |
-          & $env:ISCC 'galaxy-buds-ai-studio\installer\Galaxy-Buds-AI-Studio.iss'
-          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          Push-Location 'galaxy-buds-ai-studio\installer'
+          try {
+            & $env:ISCC 'Galaxy-Buds-AI-Studio.iss'
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          } finally { Pop-Location }
           $installer = 'galaxy-buds-ai-studio\installer\Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe'
           if (-not (Test-Path $installer)) { throw 'Installer output was not created.' }
           Get-Item $installer | Format-List Name,Length
