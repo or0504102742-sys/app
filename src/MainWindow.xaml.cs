@@ -92,19 +92,19 @@ public partial class MainWindow : Window
     private void ApplyAppearance()
     {
         var themeIndex = AppearanceTheme.SelectedIndex;
-        var dark = themeIndex != 0;
-        var deep = themeIndex == 2;
+        var dark = themeIndex != 2;
+        var deep = themeIndex == 1;
         var accent = AppearanceAccent.SelectedIndex switch
         {
             1 => "#8064D8", 2 => "#008C95", 3 => "#149B62", 4 => "#D84A8C",
             5 => "#D68B00", 6 => "#F06464", 7 => "#596579", 8 => "#4D9BCB",
             _ => "#0381FE"
         };
-        var panel = deep ? "#171C27" : dark ? "#222936" : "#FFFFFF";
-        var background = deep ? "#090D15" : dark ? "#171D27" : "#F3F5F9";
+        var panel = deep ? "#101827" : dark ? "#131F33" : "#FFFFFF";
+        var background = deep ? "#070B13" : dark ? "#0B1424" : "#F3F5F9";
         var primaryText = dark ? "#F2F4F8" : "#20232A";
-        var mutedText = dark ? "#B4BECE" : "#687080";
-        var border = dark ? "#3A4556" : "#E2E5EB";
+        var mutedText = dark ? "#9EADC4" : "#687080";
+        var border = dark ? "#293A54" : "#E2E5EB";
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
         var tint = new SolidColorBrush(Blend(accentColor, panelColor, dark ? 0.28 : 0.90));
@@ -225,18 +225,10 @@ public partial class MainWindow : Window
 
     private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        // Selection is a local preference only. The 0x79 command is still experimental
+        // and must not be transmitted until its payload and read-back are hardware-verified.
         if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        try
-        {
-            var mode = NoiseMode.SelectedIndex switch { 0 => 1, 1 => 2, _ => 0 };
-            _bluetooth.Send(Buds3FeProtocol.SetNoiseMode(mode));
-            ConnectionStatus.Text = "פקודת מצב שמע נשלחה. יש לאמת את התוצאה באוזניות.";
-        }
-        catch (Exception ex)
-        {
-            _lastBluetoothError = "שליחת פקודת מצב שמע: " + ex;
-            ConnectionStatus.Text = "שליחת מצב השמע נכשלה: " + ex.Message;
-        }
+        ConnectionStatus.Text = "נבחרה העדפת מצב שמע בממשק בלבד. לא נשלחה פקודה: פקודת ANC עדיין לא אומתה מול Buds3 FE.";
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
