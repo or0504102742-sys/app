@@ -45,3 +45,6 @@ galaxy-buds-ai-studio/
         ├── Install-Windows.bat
         └── Run-Diagnostics.bat
 ```
+
+## התקנה ב-Windows
+במסך Releases/Actions של המאגר מופק קובץ התקנה בשם `Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe` וכן ZIP אופליין. אשף ההתקנה יוצר קיצור דרך בשולחן העבודה כברירת מחדל. לאחר ההתקנה אפשר להפעיל את התוכנה מקיצור הדרך; היישום מפעיל שרת PowerShell מקומי ודפדפן, ולכן חלון השרת נשאר פתוח בזמן השימוש.
