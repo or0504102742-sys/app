@@ -133,20 +133,38 @@ public partial class MainWindow : Window
         if (node is Border card)
         {
             if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
+            if (IsColor(card.Background, "#F7F9FD") || IsColor(card.Background, "#EDF3FA"))
+                card.Background = dark ? BrushFrom(deep ? "#202938" : "#293444") : BrushFrom("#F7F9FD");
             if (IsColor(card.Background, "#E9EDFF")) card.Background = accentTint;
-            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
+            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")
+                || IsColor(card.BorderBrush, "#E1E7F0") || IsColor(card.BorderBrush, "#E8EDF4"))
+                card.BorderBrush = BrushFrom(border);
         }
         if (node is Control control)
         {
             if (IsColor(control.Background, "#FFFFFF")) control.Background = BrushFrom(panel);
-            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")) control.Background = BrushFrom(accent);
-            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")) control.Foreground = BrushFrom(primaryText);
+            if (IsColor(control.Background, "#F7F9FD") || IsColor(control.Background, "#EDF3FA"))
+                control.Background = dark ? BrushFrom(deep ? "#202938" : "#293444") : BrushFrom("#F7F9FD");
+            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")
+                || IsColor(control.Background, "#0381FE")) control.Background = BrushFrom(accent);
+            if (IsColor(control.BorderBrush, "#DCE5F0") || IsColor(control.BorderBrush, "#E1E7F0"))
+                control.BorderBrush = BrushFrom(border);
+            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")
+                || IsColor(control.Foreground, "#172235") || IsColor(control.Foreground, "#243248"))
+                control.Foreground = BrushFrom(primaryText);
         }
         if (node is TextBlock text)
         {
-            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")) text.Foreground = BrushFrom(primaryText);
-            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")) text.Foreground = BrushFrom(accent);
-            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280") || IsColor(text.Foreground, "#525B6B")) text.Foreground = BrushFrom(mutedText);
+            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")
+                || IsColor(text.Foreground, "#172235") || IsColor(text.Foreground, "#243248"))
+                text.Foreground = BrushFrom(primaryText);
+            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")
+                || IsColor(text.Foreground, "#2876C7") || IsColor(text.Foreground, "#2E7BC1"))
+                text.Foreground = BrushFrom(accent);
+            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280")
+                || IsColor(text.Foreground, "#525B6B") || IsColor(text.Foreground, "#718096")
+                || IsColor(text.Foreground, "#8492A6") || IsColor(text.Foreground, "#8794A7"))
+                text.Foreground = BrushFrom(mutedText);
         }
         var count = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
