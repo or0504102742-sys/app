@@ -114,7 +114,7 @@ public partial class MainWindow : Window
         AppTitle.Foreground = Brushes.White;
         AppSubtitle.Foreground = BrushFrom("#EAF2FF");
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
-        ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+        ApplyThemeToTree(this, dark, deep, accent, panel, primaryText, mutedText, border, tint);
     }
 
     private static Color Blend(Color source, Color target, double amount)
@@ -127,7 +127,7 @@ public partial class MainWindow : Window
 
     private static SolidColorBrush BrushFrom(string color) => new((Color)ColorConverter.ConvertFromString(color));
 
-    private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel,
+    private static void ApplyThemeToTree(DependencyObject node, bool dark, bool deep, string accent, string panel,
         string primaryText, string mutedText, string border, Brush accentTint)
     {
         if (node is Border card)
