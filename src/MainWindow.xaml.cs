@@ -35,15 +35,15 @@ public partial class MainWindow : Window
         InitializeComponent();
         _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
         {
-            LeftBatteryValue.Text = status.Left is int left ? $"{left}%" : "לא זמין";
-            RightBatteryValue.Text = status.Right is int right ? $"{right}%" : "לא זמין";
-            CaseBatteryValue.Text = status.Case is int caseLevel ? $"{caseLevel}%" : "לא זמין";
-            LeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
-            RightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
-            CaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
-            LeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
-            RightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
-            CaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
+            LeftBatteryValue.Text = status.LeftBattery is int left ? $"{left}%" : "לא זמין";
+            RightBatteryValue.Text = status.RightBattery is int right ? $"{right}%" : "לא זמין";
+            CaseBatteryValue.Text = status.CaseBattery is int caseLevel ? $"{caseLevel}%" : "לא זמין";
+            LeftBatteryProgress.Value = Math.Clamp(status.LeftBattery ?? 0, 0, 100);
+            RightBatteryProgress.Value = Math.Clamp(status.RightBattery ?? 0, 0, 100);
+            CaseBatteryProgress.Value = Math.Clamp(status.CaseBattery ?? 0, 0, 100);
+            LeftBatteryProgress.Opacity = status.LeftBattery.HasValue ? 1.0 : 0.28;
+            RightBatteryProgress.Opacity = status.RightBattery.HasValue ? 1.0 : 0.28;
+            CaseBatteryProgress.Opacity = status.CaseBattery.HasValue ? 1.0 : 0.28;
         });
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
