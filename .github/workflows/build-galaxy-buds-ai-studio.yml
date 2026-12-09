@@ -1,0 +1,37 @@
+name: Build Galaxy Buds AI Studio
+on:
+  push:
+    branches:
+      - feature/galaxy-buds-ai-studio
+    paths:
+      - 'galaxy-buds-ai-studio/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source and PowerShell
+        shell: pwsh
+        run: |
+          $root = Join-Path $PWD 'galaxy-buds-ai-studio'
+          $required = @('README.md','Start-Studio.bat','app/index.html','app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1','app/scripts/Open-Buds-Control.bat','app/scripts/Install-Windows.bat','app/scripts/Run-Diagnostics.bat')
+          foreach ($file in $required) { if (-not (Test-Path (Join-Path $root $file))) { throw "Missing: $file" } }
+          foreach ($file in @('app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1')) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root $file),[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count) { $errors | Format-List | Out-String | Write-Error }
+          }
+          $html = Get-Content (Join-Path $root 'app/index.html') -Raw
+          if ($html -notmatch 'dir="rtl"' -or $html -notmatch 'Buds Copilot') { throw 'HTML validation failed' }
+      - name: Package offline app
+        shell: pwsh
+        run: Compress-Archive -Path 'galaxy-buds-ai-studio' -DestinationPath 'Galaxy-Buds-AI-Studio-Windows.zip' -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Galaxy-Buds-AI-Studio-Windows
+          path: Galaxy-Buds-AI-Studio-Windows.zip
+          if-no-files-found: error
+          retention-days: 14
