@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: write
 jobs:
   package:
     runs-on: windows-latest
@@ -20,7 +19,7 @@ jobs:
         shell: pwsh
         run: |
           $root = Join-Path $PWD 'galaxy-buds-ai-studio'
-          $required = @('README.md','Start-Studio.bat','app/index.html','app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1','app/scripts/Open-Buds-Control.bat','app/scripts/Install-Windows.bat','app/scripts/Run-Diagnostics.bat')
+          $required = @('README.md','Start-Studio.bat','app/index.html','app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1','app/scripts/Open-Buds-Control.bat','app/scripts/Install-Windows.bat','app/scripts/Run-Diagnostics.bat','installer/Galaxy-Buds-AI-Studio.iss')
           foreach ($file in $required) {
             if (-not (Test-Path (Join-Path $root $file))) { throw "Missing required file: $file" }
           }
@@ -37,10 +36,29 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path 'galaxy-buds-ai-studio' -DestinationPath 'Galaxy-Buds-AI-Studio-Windows.zip' -Force
-      - name: Upload package
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          $iscc = Join-Path $env:ProgramFiles(x86) 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler was not found.' }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          & $env:ISCC 'galaxy-buds-ai-studio\installer\Galaxy-Buds-AI-Studio.iss'
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $installer = 'galaxy-buds-ai-studio\installer\Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe'
+          if (-not (Test-Path $installer)) { throw 'Installer output was not created.' }
+          Get-Item $installer | Format-List Name,Length
+      - name: Upload Windows installer and ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Galaxy-Buds-AI-Studio-Windows
-          path: Galaxy-Buds-AI-Studio-Windows.zip
+          name: Galaxy-Buds-AI-Studio-Windows-Installer
+          path: |
+            Galaxy-Buds-AI-Studio-Windows.zip
+            galaxy-buds-ai-studio/installer/Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe
           if-no-files-found: error
           retention-days: 14
