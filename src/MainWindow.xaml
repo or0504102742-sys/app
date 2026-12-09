@@ -130,7 +130,8 @@
          <Grid>
           <Ellipse Width="260" Height="260" Fill="#1A3557" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           <Ellipse Width="210" Height="210" Stroke="#4B8FC8" StrokeThickness="1" Opacity="0.45" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="330" MaxHeight="250" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Image Source="Assets/buds3fe-case.webp" Stretch="Uniform" MaxWidth="390" MaxHeight="285" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="190" MaxHeight="205" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18,0,0,4"/>
           <Border Background="#13243A" BorderBrush="#3B5B7C" BorderThickness="1" CornerRadius="10" Padding="7,4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
            <TextBlock Text="BUDS3 FE" Foreground="#C9E9FF" FontSize="10" FontWeight="Bold"/>
           </Border>
