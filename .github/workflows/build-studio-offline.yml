@@ -1,0 +1,44 @@
+name: Package Galaxy Buds Studio HTML PowerShell Offline
+on:
+  push:
+    branches: [design/galaxy-buds-studio-direction-01]
+    paths:
+      - 'app/**'
+      - 'Start-Studio.bat'
+      - 'README.md'
+      - '.github/workflows/build-studio-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $required=@('Start-Studio.bat','README.md','app/index.html','app/server.ps1','app/scripts/Open-Buds-Control.bat','app/scripts/Install-Windows.bat','app/scripts/Check-Buds-Connection.ps1','app/scripts/Run-Diagnostics.bat')
+          foreach($file in $required){if(-not(Test-Path $file)){throw "Missing required package file: $file"}}
+          $html=Get-Content 'app/index.html' -Raw
+          if($html -notmatch 'runApiDiagnostics' -or $html -notmatch 'saveDiagnosticReport'){throw 'Diagnostics controls are missing from the interface.'}
+          $server=Get-Content 'app/server.ps1' -Raw
+          foreach($route in @('/health','/diagnostics','/report')){if($server -notmatch [regex]::Escape($route)){throw "Missing API route $route"}}
+      - name: Create offline ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path Start-Studio.bat,README.md,app -DestinationPath dist/GalaxyBuds-Windows-Studio-Offline.zip -CompressionLevel Optimal -Force
+          $hash=(Get-FileHash 'dist/GalaxyBuds-Windows-Studio-Offline.zip' -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  GalaxyBuds-Windows-Studio-Offline.zip" | Set-Content 'dist/GalaxyBuds-Windows-Studio-Offline.sha256.txt' -Encoding ASCII
+      - name: Upload offline package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyBuds-Windows-Studio-Offline
+          path: |
+            dist/GalaxyBuds-Windows-Studio-Offline.zip
+            dist/GalaxyBuds-Windows-Studio-Offline.sha256.txt
+          if-no-files-found: error
+          retention-days: 30
