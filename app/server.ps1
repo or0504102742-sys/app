@@ -25,7 +25,7 @@ while ($listener.IsListening) {
     $ctx = $listener.GetContext()
     if ($ctx.Request.HttpMethod -eq 'OPTIONS') { $ctx.Response.StatusCode=204; $ctx.Response.Close(); continue }
     $path=$ctx.Request.Url.AbsolutePath.ToLowerInvariant()
-    if ($ctx.Request.HttpMethod -eq 'GET' -and $path -eq '/health') {
+    if ($ctx.Request.HttpMethod -eq 'GET' -and $path -eq '/') {\n      $page=Join-Path $PSScriptRoot 'index.html'; $bytes=[IO.File]::ReadAllBytes($page); $ctx.Response.ContentType='text/html; charset=utf-8'; $ctx.Response.OutputStream.Write($bytes,0,$bytes.Length); $ctx.Response.Close()\n    } elseif ($ctx.Request.HttpMethod -eq 'GET' -and $path -eq '/health') {
       Send-Json $ctx @{ok=$true;app='Galaxy Buds Studio';port=$port}
     } elseif ($ctx.Request.HttpMethod -eq 'GET' -and $path -eq '/diagnostics') {
       Send-Json $ctx (Get-Diagnostics)
