@@ -1,0 +1,74 @@
+name: Build Galaxy Buds AI Studio
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'galaxy-buds-ai-studio/**'
+      - '.github/workflows/build-galaxy-buds-ai-studio-package.yml'
+  push:
+    branches:
+      - integrate/galaxy-buds-ai-studio-clean
+    paths:
+      - 'galaxy-buds-ai-studio/**'
+      - '.github/workflows/build-galaxy-buds-ai-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate package structure and PowerShell
+        shell: pwsh
+        run: |
+          $root = Join-Path $PWD 'galaxy-buds-ai-studio'
+          $required = @('README.md','Start-Studio.bat','app/index.html','app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1','app/scripts/Open-Buds-Control.bat','app/scripts/Install-Windows.bat','app/scripts/Run-Diagnostics.bat','installer/Galaxy-Buds-AI-Studio.iss')
+          foreach ($file in $required) {
+            if (-not (Test-Path (Join-Path $root $file))) { throw "Missing required file: $file" }
+          }
+          foreach ($file in @('app/server.ps1','app/scripts/Check-Buds-Connection.ps1','app/scripts/Self-Heal-Bluetooth.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root $file),[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count) { $errors | Format-List | Out-String | Write-Error }
+          }
+          $html = Get-Content (Join-Path $root 'app/index.html') -Raw
+          if ($html -notmatch 'dir="rtl"' -or $html -notmatch 'Buds Copilot') { throw 'HTML validation failed' }
+          if ($html -notmatch '/api/action/heal' -or $html -notmatch 'confirm\(') { throw 'Explicit confirmation guard missing' }
+      - name: Create offline ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'galaxy-buds-ai-studio' -DestinationPath 'Galaxy-Buds-AI-Studio-Windows.zip' -Force
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $iscc = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler was not found at $iscc" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Push-Location 'galaxy-buds-ai-studio\installer'
+          try {
+            & $env:ISCC 'Galaxy-Buds-AI-Studio.iss'
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          } finally { Pop-Location }
+          $installer = 'galaxy-buds-ai-studio\installer\Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe'
+          if (-not (Test-Path $installer)) { throw 'Installer output was not created.' }
+          Get-Item $installer | Format-List Name,Length
+      - name: Upload Windows installer and ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Galaxy-Buds-AI-Studio-Windows-Installer
+          path: |
+            Galaxy-Buds-AI-Studio-Windows.zip
+            galaxy-buds-ai-studio/installer/Galaxy-Buds-AI-Studio-Setup-Windows-x64.exe
+          if-no-files-found: error
+          retention-days: 14
