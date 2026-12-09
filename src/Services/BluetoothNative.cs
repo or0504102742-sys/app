@@ -19,7 +19,7 @@ public sealed class BluetoothRfcommClient : IDisposable
     private const int SocketError = -1;
     private IntPtr _socket = IntPtr.Zero;
     private static int _winsockStarted;
-    public event Action<BudsBatteryStatus>? BatteryUpdated;
+    public event Action<BudsTelemetryStatus>? BatteryUpdated;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SockAddrBth
