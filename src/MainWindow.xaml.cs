@@ -45,7 +45,7 @@ public partial class MainWindow : Window
             RightBatteryProgress.Opacity = status.RightBattery.HasValue ? 1.0 : 0.28;
             CaseBatteryProgress.Opacity = status.CaseBattery.HasValue ? 1.0 : 0.28;
         });
-        AppearanceTheme.SelectedIndex = 0;
+        AppearanceTheme.SelectedIndex = 1; // Samsung-inspired dark theme by default
         AppearanceAccent.SelectedIndex = 0;
         LoadAppearance();
         _loadingAppearance = false;
