@@ -1,0 +1,8 @@
+# Local runtime status reports
+app/scripts/buds-status.json
+*.log
+*.tmp
+
+# Windows system files
+Thumbs.db
+Desktop.ini
