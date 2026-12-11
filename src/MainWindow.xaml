@@ -531,25 +531,6 @@
          </StackPanel>
         </Grid>
        </Border>
-          <TextBlock Text="BUDS STUDIO" FontSize="8" FontWeight="Bold" Foreground="#9DBDEB" HorizontalAlignment="Center" Margin="0,7,0,0"/>
-         </StackPanel>
-         <StackPanel VerticalAlignment="Top">
-          <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית"><StackPanel><TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="בית" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" ToolTip="סוללה"><StackPanel><TextBlock Text="◉" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="סוללה" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" ToolTip="ביטול רעשים"><StackPanel><TextBlock Text="≋" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="שמע" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" ToolTip="שליטה במגע"><StackPanel><TextBlock Text="☝" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="מגע" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="4" Click="Nav_Click" ToolTip="שליטה במדיה"><StackPanel><TextBlock Text="♫" FontFamily="Segoe UI Symbol" FontSize="24" HorizontalAlignment="Center"/><TextBlock Text="מדיה" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="5" Click="Nav_Click" ToolTip="אקולייזר"><StackPanel><TextBlock Text="▥" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="אקולייזר" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="6" Click="Nav_Click" ToolTip="פרופילים"><StackPanel><TextBlock Text="▦" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="פרופילים" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="7" Click="Nav_Click" ToolTip="איתור ואבחון"><StackPanel><TextBlock Text="⌕" FontFamily="Segoe UI Symbol" FontSize="24" HorizontalAlignment="Center"/><TextBlock Text="אבחון" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource NavButton}" Tag="8" Click="Nav_Click" ToolTip="הגדרות"><StackPanel><TextBlock Text="⚙" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="הגדרות" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
-         </StackPanel>
-         <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,14,0,4">
-          <TextBlock Text="SAMSUNG" FontSize="9" FontWeight="Bold" Foreground="#D8E8FF" HorizontalAlignment="Center"/>
-          <TextBlock Text="Galaxy Buds3 FE" FontSize="8" Foreground="#829DC8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-         </StackPanel>
-        </DockPanel>
-       </Border>
       </Grid>
   </Grid>
  </DockPanel>
