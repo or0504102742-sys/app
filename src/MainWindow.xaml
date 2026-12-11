@@ -485,7 +485,7 @@
           <TextBlock Text="BUDS STUDIO" FontSize="8" FontWeight="Bold" Foreground="#9DBDEB" HorizontalAlignment="Center" Margin="0,7,0,0"/>
          </StackPanel>
          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel>
+          <StackPanel x:Name="NavigationButtons">
            <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית"><StackPanel><TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="בית" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
            <Button Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" ToolTip="סוללה"><StackPanel><TextBlock Text="◉" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="סוללה" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
            <Button Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" ToolTip="ביטול רעשים"><StackPanel><TextBlock Text="≋" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="שמע" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
