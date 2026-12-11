@@ -13,5 +13,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\*.webp" />
+    <Resource Include="Assets\*.png" />
   </ItemGroup>
 </Project>
