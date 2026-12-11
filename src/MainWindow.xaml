@@ -117,7 +117,7 @@
           <Grid Margin="24">
            <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
            <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
-            <TextBlock Text="SAMSUNG" FontSize="12" FontWeight="Bold" Foreground="#8EBEFF" CharacterSpacing="160"/>
+            <TextBlock Text="SAMSUNG" FontSize="12" FontWeight="Bold" Foreground="#8EBEFF"/>
             <TextBlock Text="Galaxy Buds3 FE" FontSize="32" FontWeight="Bold" Foreground="White" Margin="0,7,0,8"/>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
              <Ellipse Width="12" Height="12" Fill="#16D96B" Margin="0,0,8,0"/>
