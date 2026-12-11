@@ -121,7 +121,7 @@
             <TextBlock Text="Galaxy Buds3 FE" FontSize="32" FontWeight="Bold" Foreground="White" Margin="0,7,0,8"/>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
              <Ellipse Width="12" Height="12" Fill="#16D96B" Margin="0,0,8,0"/>
-             <TextBlock x:Name="OverviewConnectionLabel" Text="מוכן לחיבור" FontSize="16" FontWeight="SemiBold" Foreground="#E9F5FF"/>
+             <TextBlock Text="{Binding ElementName=ConnectionStatus, Path=Text}" FontSize="14" FontWeight="SemiBold" Foreground="#E9F5FF" TextWrapping="Wrap" MaxWidth="300"/>
             </StackPanel>
             <TextBlock Text="ניהול האוזניות ממחשב Windows" FontSize="13" Foreground="#B9D0F4" Margin="0,8,0,0"/>
            </StackPanel>
