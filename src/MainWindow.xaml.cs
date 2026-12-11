@@ -107,11 +107,11 @@ public partial class MainWindow : Window
             5 => "#D68B00", 6 => "#F06464", 7 => "#596579", 8 => "#4D9BCB",
             _ => "#0381FE"
         };
-        var panel = deep ? "#101827" : dark ? "#131F33" : "#FFFFFF";
-        var background = deep ? "#070B13" : dark ? "#0B1424" : "#F3F5F9";
+        var panel = deep ? "#08132C" : dark ? "#0C1A38" : "#FFFFFF";
+        var background = deep ? "#050B1B" : dark ? "#07122A" : "#F3F5F9";
         var primaryText = dark ? "#F2F4F8" : "#20232A";
         var mutedText = dark ? "#9EADC4" : "#687080";
-        var border = dark ? "#293A54" : "#E2E5EB";
+        var border = dark ? "#25416F" : "#E2E5EB";
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
         var tint = new SolidColorBrush(Blend(accentColor, panelColor, dark ? 0.28 : 0.90));
