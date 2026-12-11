@@ -187,6 +187,17 @@ public partial class MainWindow : Window
             NavigationTabs.SelectedIndex = index;
     }
 
+    private void UpdateNavigationSelection(int selectedIndex)
+    {
+        if (NavigationButtons is null) return;
+        foreach (var button in NavigationButtons.Children.OfType<Button>())
+        {
+            var selected = int.TryParse(button.Tag?.ToString(), out var index) && index == selectedIndex;
+            button.Background = BrushFrom(selected ? "#075DD6" : "#101E3C");
+            button.BorderBrush = BrushFrom(selected ? "#53B5FF" : "#263F6B");
+        }
+    }
+
     private void OpenNoisePage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 2;
     private void OpenEqualizerPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 5;
     private void OpenFindPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 7;
@@ -197,6 +208,7 @@ public partial class MainWindow : Window
     private void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(sender, NavigationTabs) || NavigationTabs.SelectedContent is not UIElement page) return;
+        UpdateNavigationSelection(NavigationTabs.SelectedIndex);
         page.Opacity = 0;
         page.BeginAnimation(UIElement.OpacityProperty,
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
