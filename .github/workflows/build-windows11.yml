@@ -49,6 +49,21 @@ jobs:
             if (-not (Test-Path (Join-Path $assetsDir $asset))) { throw "Missing artwork asset: $asset" }
           }
 
+      - name: Prepare transparent product artwork
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Remove white image backgrounds without losing product edges
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/Prepare-Artwork.py src/Assets
+          foreach ($asset in @('buds3fe-white.png', 'buds3fe-case.png')) {
+            if (-not (Test-Path (Join-Path 'src/Assets' $asset))) { throw "Transparent artwork missing: $asset" }
+          }
+
       - name: Create application icon
         shell: pwsh
         run: |
