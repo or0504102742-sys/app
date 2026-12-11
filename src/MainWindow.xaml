@@ -1,7 +1,7 @@
 <Window x:Class="GalaxyBudsStudio.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Galaxy Buds3 FE" Height="900" Width="1440" MinHeight="720" MinWidth="1080"
+ Title="Galaxy Buds Studio — Galaxy Buds3 FE" Height="900" Width="1440" MinHeight="700" MinWidth="1100" WindowState="Maximized"
  Background="#050B1B" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
  WindowStyle="SingleBorderWindow" ResizeMode="CanResize" UseLayoutRounding="True">
  <Window.Resources>
