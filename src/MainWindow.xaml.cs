@@ -44,6 +44,13 @@ public partial class MainWindow : Window
             LeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
             RightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
             CaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
+            OverviewLeftBatteryValue.Text = status.Left is int overviewLeft ? $"{overviewLeft}%" : "לא זמין";
+            OverviewRightBatteryValue.Text = status.Right is int overviewRight ? $"{overviewRight}%" : "לא זמין";
+            OverviewCaseBatteryValue.Text = status.Case is int overviewCase ? $"{overviewCase}%" : "לא זמין";
+            OverviewLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
+            OverviewRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
+            OverviewLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
+            OverviewRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
         });
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
@@ -156,6 +163,13 @@ public partial class MainWindow : Window
         brush is SolidColorBrush solid && solid.Color == (Color)ColorConverter.ConvertFromString(hex);
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void OpenNoisePage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 2;
+    private void OpenEqualizerPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 5;
+    private void OpenFindPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 7;
+    private void OpenTouchPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 3;
+    private void OpenSettingsPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 8;
+    private void OpenProfilesPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 6;
 
     private void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
