@@ -99,58 +99,126 @@
       <TabControl x:Name="NavigationTabs" Grid.Row="1" TabStripPlacement="Right" FlowDirection="RightToLeft"
     SelectionChanged="Navigation_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="0">
     <TabItem ToolTip="סקירה כללית" ToolTipService.InitialShowDelay="300">
-     <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#F1C75B"/></TabItem.Header>
-     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="28,22,28,26">
-       <TextBlock Text="Galaxy Buds3 FE" FontSize="30" FontWeight="Bold" Foreground="#F5F8FF"/>
-       <TextBlock Text="מצב האוזניות והגישה המהירה להגדרות" Foreground="#B7AFBD" FontSize="13" Margin="0,4,0,18"/>
-       <Border Background="#101D3B" BorderBrush="#25416F" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,16">
-        <Grid MinHeight="210">
-         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Text="אוזנייה שמאלית" Foreground="#C6D6F2" FontSize="13" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="OverviewLeftBatteryValue" Text="לא זמין" FontSize="28" FontWeight="SemiBold" Foreground="#F5F8FF" Margin="0,8,0,2" HorizontalAlignment="Center"/>
-          <ProgressBar x:Name="OverviewLeftBatteryProgress" Minimum="0" Maximum="100" Value="0" Width="140" Margin="0,8,0,0"/>
-          <TextBlock Text="נתון מהאוזנייה" Foreground="#91A8CE" FontSize="10" Margin="0,7,0,0"/>
-         </StackPanel>
-         <Grid Grid.Column="1">
-          <Image Source="Assets/buds3fe-case.webp" Stretch="Uniform" MaxWidth="300" MaxHeight="185" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="130" MaxHeight="120" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,0"/>
-          <Border Background="#393441" BorderBrush="#36598D" BorderThickness="1" CornerRadius="8" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,0">
-           <TextBlock Text="נרתיק טעינה" Foreground="#EAF2FF" FontSize="11"/>
-          </Border>
+     <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#FFFFFF"/></TabItem.Header>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="18,14,18,20">
+       <Grid Margin="4,0,4,14" MinHeight="235">
+        <Border CornerRadius="22" BorderBrush="#2858A8" BorderThickness="1">
+         <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+           <GradientStop Color="#07132D" Offset="0"/>
+           <GradientStop Color="#102D69" Offset="0.55"/>
+           <GradientStop Color="#321A68" Offset="1"/>
+          </LinearGradientBrush>
+         </Border.Background>
+         <Grid ClipToBounds="True">
+          <Ellipse Width="470" Height="330" Fill="#301B7AFF" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-70,0"/>
+          <Ellipse Width="360" Height="250" Fill="#382A8BFF" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0"/>
+          <Grid Margin="24">
+           <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
+           <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
+            <TextBlock Text="SAMSUNG" FontSize="12" FontWeight="Bold" Foreground="#8EBEFF" CharacterSpacing="160"/>
+            <TextBlock Text="Galaxy Buds3 FE" FontSize="32" FontWeight="Bold" Foreground="White" Margin="0,7,0,8"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+             <Ellipse Width="12" Height="12" Fill="#16D96B" Margin="0,0,8,0"/>
+             <TextBlock x:Name="OverviewConnectionLabel" Text="מוכן לחיבור" FontSize="16" FontWeight="SemiBold" Foreground="#E9F5FF"/>
+            </StackPanel>
+            <TextBlock Text="ניהול האוזניות ממחשב Windows" FontSize="13" Foreground="#B9D0F4" Margin="0,8,0,0"/>
+           </StackPanel>
+           <Grid Grid.Column="1">
+            <Image Source="Assets/buds3fe-case.webp" Stretch="Uniform" MaxWidth="390" MaxHeight="225" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="125" MaxHeight="115" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,0"/>
+           </Grid>
+          </Grid>
          </Grid>
-         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Text="אוזנייה ימנית" Foreground="#C6D6F2" FontSize="13" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="OverviewRightBatteryValue" Text="לא זמין" FontSize="28" FontWeight="SemiBold" Foreground="#F5F8FF" Margin="0,8,0,2" HorizontalAlignment="Center"/>
-          <ProgressBar x:Name="OverviewRightBatteryProgress" Minimum="0" Maximum="100" Value="0" Width="140" Margin="0,8,0,0"/>
-          <TextBlock Text="נתון מהאוזנייה" Foreground="#91A8CE" FontSize="10" Margin="0,7,0,0"/>
+        </Border>
+       </Grid>
+       <Grid Margin="2,0,2,14">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="#101D3B" BorderBrush="#24528D" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel HorizontalAlignment="Center">
+          <Grid Width="104" Height="104">
+           <Ellipse Stroke="#253D66" StrokeThickness="9"/>
+           <Ellipse Stroke="#19D76B" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round" Margin="0"/>
+           <TextBlock x:Name="OverviewLeftBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Text="אוזנייה שמאלית" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
+          <ProgressBar x:Name="OverviewLeftBatteryProgress" Minimum="0" Maximum="100" Value="0" Width="112" Margin="0,8,0,0"/>
          </StackPanel>
-         <Border Background="#172B50" BorderBrush="#5C5362" BorderThickness="1" CornerRadius="9" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0">
-          <StackPanel Orientation="Horizontal">
-           <TextBlock Text="נרתיק: " Foreground="#D8E5FA" FontSize="11"/>
-           <TextBlock x:Name="OverviewCaseBatteryValue" Text="לא זמין" Foreground="#F5F8FF" FontSize="11" FontWeight="Bold"/>
-          </StackPanel>
-         </Border>
-        </Grid>
-       </Border>
-       <TextBlock Text="הגדרות מהירות" FontSize="18" FontWeight="SemiBold" Foreground="#F4F0F5" Margin="2,0,0,9"/>
-       <Border Background="#0D1B39" BorderBrush="#223C68" BorderThickness="1" CornerRadius="12">
-        <StackPanel>
-         <Button Content="◉     בקרת רעשים" Click="OpenNoisePage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-         <Separator Background="#223C68" Margin="12,0"/>
-         <Button Content="≋     אקולייזר" Click="OpenEqualizerPage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-         <Separator Background="#223C68" Margin="12,0"/>
-         <Button Content="⌕     איתור האוזניות" Click="OpenFindPage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-         <Separator Background="#223C68" Margin="12,0"/>
-         <Button Content="☝     משטח מגע" Click="OpenTouchPage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-         <Separator Background="#223C68" Margin="12,0"/>
-         <Button Content="⚙     הגדרות מתקדמות" Click="OpenSettingsPage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-         <Separator Background="#223C68" Margin="12,0"/>
-         <Button Content="▦     פרופילים" Click="OpenProfilesPage_Click" HorizontalContentAlignment="Right" Background="Transparent" BorderThickness="0" Padding="16,14" FontSize="15"/>
-        </StackPanel>
-       </Border>
-       <TextBlock Text="הערה: אחוזי הסוללה מוצגים רק לאחר קבלת נתון תקין מהאוזניות." Foreground="#A8BCE0" FontSize="11" Margin="5,13,5,0"/>
+        </Border>
+        <Border Grid.Column="1" Background="#101D3B" BorderBrush="#24528D" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel HorizontalAlignment="Center">
+          <Grid Width="104" Height="104">
+           <Ellipse Stroke="#253D66" StrokeThickness="9"/>
+           <Ellipse Stroke="#19BDF2" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round"/>
+           <TextBlock x:Name="OverviewRightBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Text="אוזנייה ימנית" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
+          <ProgressBar x:Name="OverviewRightBatteryProgress" Minimum="0" Maximum="100" Value="0" Width="112" Margin="0,8,0,0"/>
+         </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="#101D3B" BorderBrush="#24528D" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel HorizontalAlignment="Center">
+          <Grid Width="104" Height="104">
+           <Ellipse Stroke="#253D66" StrokeThickness="9"/>
+           <Ellipse Stroke="#B64DFF" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round"/>
+           <TextBlock x:Name="OverviewCaseBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Text="קופסת הטעינה" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
+          <TextBlock Text="נתון נפרד מהנרתיק" Foreground="#8EA9D5" FontSize="10" Margin="0,5,0,0"/>
+         </StackPanel>
+        </Border>
+       </Grid>
+       <Grid Margin="0,0,0,12">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="#101B37" BorderBrush="#2A4778" BorderThickness="1" CornerRadius="18" Padding="16" Margin="4">
+         <StackPanel>
+          <TextBlock Text="מצב שמע" FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
+          <UniformGrid Columns="3">
+           <Button Content="רגיל" Click="OpenNoisePage_Click" Background="#0C63D8" BorderBrush="#40A5FF" MinHeight="66" Margin="3"/>
+           <Button Content="ביטול רעשים" Click="OpenNoisePage_Click" Background="#1B2E52" BorderBrush="#3B5B91" MinHeight="66" Margin="3"/>
+           <Button Content="שקיפות" Click="OpenNoisePage_Click" Background="#1B2E52" BorderBrush="#3B5B91" MinHeight="66" Margin="3"/>
+          </UniformGrid>
+          <TextBlock Text="בחירת מצב תוצג כאן; פקודות חומרה יופעלו רק לאחר אימות תמיכה." Foreground="#A9C0E7" FontSize="10" Margin="2,8,2,0" TextWrapping="Wrap"/>
+         </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="#101B37" BorderBrush="#2A4778" BorderThickness="1" CornerRadius="18" Padding="16" Margin="4">
+         <StackPanel>
+          <TextBlock Text="אקולייזר" FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
+          <UniformGrid Columns="3">
+           <Button Content="רגיל" Click="OpenEqualizerPage_Click" Background="#0C63D8" BorderBrush="#40A5FF" MinHeight="66" Margin="3"/>
+           <Button Content="בס עמוק" Click="OpenEqualizerPage_Click" Background="#1B2E52" BorderBrush="#3B5B91" MinHeight="66" Margin="3"/>
+           <Button Content="צליל ברור" Click="OpenEqualizerPage_Click" Background="#1B2E52" BorderBrush="#3B5B91" MinHeight="66" Margin="3"/>
+          </UniformGrid>
+          <TextBlock Text="הגדרות שמע מקומיות; אין הבטחה לשמירה באוזניות." Foreground="#A9C0E7" FontSize="10" Margin="2,8,2,0" TextWrapping="Wrap"/>
+         </StackPanel>
+        </Border>
+       </Grid>
+       <Grid Margin="0,0,0,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="#101B37" BorderBrush="#2A4778" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel>
+          <TextBlock Text="פרופילים" FontSize="16" FontWeight="Bold" Foreground="White"/>
+          <TextBlock Text="ניהול תצורות שימוש" FontSize="11" Foreground="#A9C0E7" Margin="0,5,0,8"/>
+          <Button Content="פתיחת פרופילים  ›" Click="OpenProfilesPage_Click" Background="#172D55"/>
+         </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="#101B37" BorderBrush="#2A4778" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel>
+          <TextBlock Text="שליטה במגע" FontSize="16" FontWeight="Bold" Foreground="White"/>
+          <TextBlock Text="הגדרות פעולה ולחיצה" FontSize="11" Foreground="#A9C0E7" Margin="0,5,0,8"/>
+          <Button Content="הגדרות מגע  ›" Click="OpenTouchPage_Click" Background="#172D55"/>
+         </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="#101B37" BorderBrush="#2A4778" BorderThickness="1" CornerRadius="18" Padding="14" Margin="4">
+         <StackPanel>
+          <TextBlock Text="אבחון והגדרות" FontSize="16" FontWeight="Bold" Foreground="White"/>
+          <TextBlock Text="מידע, חיבור ובדיקות" FontSize="11" Foreground="#A9C0E7" Margin="0,5,0,8"/>
+          <Button Content="פתיחת הגדרות  ›" Click="OpenSettingsPage_Click" Background="#172D55"/>
+         </StackPanel>
+        </Border>
+       </Grid>
+       <TextBlock Text="הערה: אחוזי הסוללה אינם מדומים. יוצג ערך רק לאחר קבלת נתון תקין מהאוזניות." Foreground="#A8BCE0" FontSize="11" Margin="8,7,8,0" TextWrapping="Wrap"/>
       </StackPanel>
      </ScrollViewer>
     </TabItem>
