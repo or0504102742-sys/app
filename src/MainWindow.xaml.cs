@@ -116,10 +116,7 @@ public partial class MainWindow : Window
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
         var tint = new SolidColorBrush(Blend(accentColor, panelColor, dark ? 0.28 : 0.90));
         Background = BrushFrom(background);
-        AppHeader.Background = new LinearGradientBrush(Blend(accentColor, Colors.Black, 0.10), Blend(accentColor, panelColor, 0.16), 0);
-        AppHeader.BorderBrush = BrushFrom(accent);
         AppTitle.Foreground = Brushes.White;
-        AppSubtitle.Foreground = BrushFrom("#EAF2FF");
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
         ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
     }
