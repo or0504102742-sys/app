@@ -96,7 +96,7 @@
      </StackPanel>
     </Grid>
    </Border>
-      <TabControl x:Name="NavigationTabs" Grid.Row="1" TabStripPlacement="Right" FlowDirection="LeftToRight"
+      <TabControl x:Name="NavigationTabs" Grid.Row="1" TabStripPlacement="Right" FlowDirection="RightToLeft"
     SelectionChanged="Navigation_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="0">
     <TabItem ToolTip="סקירה כללית" ToolTipService.InitialShowDelay="300">
      <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#F1C75B"/></TabItem.Header>
