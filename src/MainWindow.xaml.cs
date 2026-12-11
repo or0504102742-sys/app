@@ -161,6 +161,13 @@ public partial class MainWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void Nav_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && int.TryParse(button.Tag?.ToString(), out var index)
+            && index >= 0 && index < NavigationTabs.Items.Count)
+            NavigationTabs.SelectedIndex = index;
+    }
+
     private void OpenNoisePage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 2;
     private void OpenEqualizerPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 5;
     private void OpenFindPage_Click(object sender, RoutedEventArgs e) => NavigationTabs.SelectedIndex = 7;
