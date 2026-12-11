@@ -155,8 +155,8 @@
             <TextBlock Text="ניהול האוזניות ממחשב Windows" FontSize="13" Foreground="#B9D0F4" Margin="0,8,0,0"/>
            </StackPanel>
            <Grid Grid.Column="1">
-            <Image Source="Assets/buds3fe-case.webp" Stretch="Uniform" MaxWidth="390" MaxHeight="225" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            <Image Source="Assets/buds3fe-white.webp" Stretch="Uniform" MaxWidth="125" MaxHeight="115" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,0"/>
+            <Image Source="Assets/buds3fe-case.png" Stretch="Uniform" MaxWidth="470" MaxHeight="255" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Image Source="Assets/buds3fe-white.png" Stretch="Uniform" MaxWidth="180" MaxHeight="145" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,0"/>
            </Grid>
           </Grid>
          </Grid>
