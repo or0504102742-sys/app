@@ -3,29 +3,29 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  StartupUri="MainWindow.xaml">
  <Application.Resources>
-  <SolidColorBrush x:Key="Bg" Color="#080D18"/>
-  <SolidColorBrush x:Key="Panel" Color="#111B2D"/>
-  <SolidColorBrush x:Key="PanelAlt" Color="#17243A"/>
-  <SolidColorBrush x:Key="Accent" Color="#4C8DFF"/>
-  <SolidColorBrush x:Key="AccentGlow" Color="#51D8D0"/>
-  <SolidColorBrush x:Key="TextPrimary" Color="#F4F7FF"/>
-  <SolidColorBrush x:Key="TextSecondary" Color="#9AAAC2"/>
+  <SolidColorBrush x:Key="Bg" Color="#050B1B"/>
+  <SolidColorBrush x:Key="Panel" Color="#0C1A38"/>
+  <SolidColorBrush x:Key="PanelAlt" Color="#14264D"/>
+  <SolidColorBrush x:Key="Accent" Color="#168CFF"/>
+  <SolidColorBrush x:Key="AccentGlow" Color="#26D7F2"/>
+  <SolidColorBrush x:Key="TextPrimary" Color="#F5F8FF"/>
+  <SolidColorBrush x:Key="TextSecondary" Color="#A8BCE0"/>
   <Style TargetType="Window">
    <Setter Property="FontFamily" Value="Segoe UI"/>
-   <Setter Property="Foreground" Value="#F4F7FF"/>
-   <Setter Property="Background" Value="#080D18"/>
+   <Setter Property="Foreground" Value="#F5F8FF"/>
+   <Setter Property="Background" Value="#050B1B"/>
    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
    <Setter Property="SnapsToDevicePixels" Value="True"/>
   </Style>
   <Style TargetType="TextBlock">
-   <Setter Property="Foreground" Value="#F4F7FF"/>
+   <Setter Property="Foreground" Value="#F5F8FF"/>
    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
   </Style>
   <Style TargetType="ProgressBar">
    <Setter Property="Height" Value="8"/>
    <Setter Property="Background" Value="#26364D"/>
-   <Setter Property="Foreground" Value="#4C9BFF"/>
+   <Setter Property="Foreground" Value="#168CFF"/>
    <Setter Property="BorderThickness" Value="0"/>
   </Style>
  </Application.Resources>
