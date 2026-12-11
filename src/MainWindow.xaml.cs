@@ -47,6 +47,9 @@ public partial class MainWindow : Window
             OverviewLeftBatteryValue.Text = status.Left is int overviewLeft ? $"{overviewLeft}%" : "לא זמין";
             OverviewRightBatteryValue.Text = status.Right is int overviewRight ? $"{overviewRight}%" : "לא זמין";
             OverviewCaseBatteryValue.Text = status.Case is int overviewCase ? $"{overviewCase}%" : "לא זמין";
+            OverviewLeftBatteryArc.Data = CreateBatteryArc(status.Left);
+            OverviewRightBatteryArc.Data = CreateBatteryArc(status.Right);
+            OverviewCaseBatteryArc.Data = CreateBatteryArc(status.Case);
             OverviewLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
             OverviewRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
             OverviewLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
@@ -119,6 +122,22 @@ public partial class MainWindow : Window
         AppTitle.Foreground = Brushes.White;
         ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
         ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+    }
+
+    private static Geometry CreateBatteryArc(int? percentage)
+    {
+        if (percentage is null || percentage.Value <= 0) return Geometry.Empty;
+        var value = Math.Clamp(percentage.Value, 0, 100);
+        const double center = 52;
+        const double radius = 43;
+        var sweep = Math.Min(359.9, 360.0 * value / 100.0);
+        var radians = (-90.0 + sweep) * Math.PI / 180.0;
+        var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
+        var figure = new PathFigure { StartPoint = new Point(center, center - radius), IsClosed = false };
+        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, sweep > 180, SweepDirection.Clockwise, true));
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        return geometry;
     }
 
     private static Color Blend(Color source, Color target, double amount)
