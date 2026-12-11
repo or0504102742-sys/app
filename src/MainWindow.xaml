@@ -168,7 +168,7 @@
          <StackPanel HorizontalAlignment="Center">
           <Grid Width="104" Height="104">
            <Ellipse Stroke="#253D66" StrokeThickness="9"/>
-           <Ellipse Stroke="#19D76B" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round" Margin="0"/>
+           <Path x:Name="OverviewLeftBatteryArc" Stroke="#19D76B" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
            <TextBlock x:Name="OverviewLeftBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
           <TextBlock Text="אוזנייה שמאלית" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
@@ -179,7 +179,7 @@
          <StackPanel HorizontalAlignment="Center">
           <Grid Width="104" Height="104">
            <Ellipse Stroke="#253D66" StrokeThickness="9"/>
-           <Ellipse Stroke="#19BDF2" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round"/>
+           <Path x:Name="OverviewRightBatteryArc" Stroke="#19BDF2" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
            <TextBlock x:Name="OverviewRightBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
           <TextBlock Text="אוזנייה ימנית" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
@@ -190,7 +190,7 @@
          <StackPanel HorizontalAlignment="Center">
           <Grid Width="104" Height="104">
            <Ellipse Stroke="#253D66" StrokeThickness="9"/>
-           <Ellipse Stroke="#B64DFF" StrokeThickness="9" StrokeDashArray="2,0.7" StrokeDashCap="Round"/>
+           <Path x:Name="OverviewCaseBatteryArc" Stroke="#B64DFF" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
            <TextBlock x:Name="OverviewCaseBatteryValue" Text="לא זמין" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
           <TextBlock Text="קופסת הטעינה" Foreground="#D7E6FF" FontSize="13" FontWeight="SemiBold" Margin="0,8,0,0"/>
