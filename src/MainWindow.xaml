@@ -12,6 +12,32 @@
   <SolidColorBrush x:Key="TextMuted" Color="#9AAAC2"/>
   <SolidColorBrush x:Key="Blue" Color="#168CFF"/>
   <SolidColorBrush x:Key="Cyan" Color="#51D8D0"/>
+  <Style x:Key="ContentOnlyTabs" TargetType="{x:Type TabControl}">
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="{x:Type TabControl}">
+     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+      <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+     </Border>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="NavButton" TargetType="{x:Type Button}">
+   <Setter Property="Foreground" Value="#E7F1FF"/><Setter Property="Background" Value="#101E3C"/>
+   <Setter Property="BorderBrush" Value="#263F6B"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="4"/><Setter Property="Margin" Value="2,4"/>
+   <Setter Property="MinHeight" Value="61"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="{x:Type Button}">
+     <Border x:Name="NavSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavSurface" Property="Background" Value="#123B78"/><Setter TargetName="NavSurface" Property="BorderBrush" Value="#168CFF"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="NavSurface" Property="Opacity" Value="0.72"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
   <Style TargetType="{x:Type Button}">
    <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Padding" Value="16,10"/><Setter Property="Margin" Value="4"/>
@@ -96,8 +122,11 @@
      </StackPanel>
     </Grid>
    </Border>
-      <TabControl x:Name="NavigationTabs" Grid.Row="1" TabStripPlacement="Right" FlowDirection="RightToLeft"
-    SelectionChanged="Navigation_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="0">
+      <Grid Grid.Row="1" FlowDirection="LeftToRight">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+       <TabControl x:Name="NavigationTabs" Grid.Column="0" FlowDirection="RightToLeft"
+        SelectionChanged="Navigation_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="0"
+        Style="{StaticResource ContentOnlyTabs}">
     <TabItem ToolTip="סקירה כללית" ToolTipService.InitialShowDelay="300">
      <TabItem.Header><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#FFFFFF"/></TabItem.Header>
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -446,6 +475,32 @@
      </StackPanel></ScrollViewer>
     </TabItem>
    </TabControl>
+       <Border Grid.Column="1" Background="#0A1530" BorderBrush="#213D6C" BorderThickness="1,0,0,0" CornerRadius="18" Padding="7">
+        <DockPanel LastChildFill="True">
+         <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,8,0,16">
+          <Border Width="54" Height="54" CornerRadius="17" Background="#087BFF" BorderBrush="#59B9FF" BorderThickness="1">
+           <TextBlock Text="B" FontSize="31" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="BUDS STUDIO" FontSize="8" FontWeight="Bold" Foreground="#9DBDEB" HorizontalAlignment="Center" Margin="0,7,0,0"/>
+         </StackPanel>
+         <StackPanel VerticalAlignment="Top">
+          <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית"><StackPanel><TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="בית" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" ToolTip="סוללה"><StackPanel><TextBlock Text="◉" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="סוללה" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" ToolTip="ביטול רעשים"><StackPanel><TextBlock Text="≋" FontFamily="Segoe UI Symbol" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="שמע" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" ToolTip="שליטה במגע"><StackPanel><TextBlock Text="☝" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="מגע" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="4" Click="Nav_Click" ToolTip="שליטה במדיה"><StackPanel><TextBlock Text="♫" FontFamily="Segoe UI Symbol" FontSize="24" HorizontalAlignment="Center"/><TextBlock Text="מדיה" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="5" Click="Nav_Click" ToolTip="אקולייזר"><StackPanel><TextBlock Text="▥" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="אקולייזר" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="6" Click="Nav_Click" ToolTip="פרופילים"><StackPanel><TextBlock Text="▦" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="פרופילים" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="7" Click="Nav_Click" ToolTip="איתור ואבחון"><StackPanel><TextBlock Text="⌕" FontFamily="Segoe UI Symbol" FontSize="24" HorizontalAlignment="Center"/><TextBlock Text="אבחון" FontSize="11" HorizontalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource NavButton}" Tag="8" Click="Nav_Click" ToolTip="הגדרות"><StackPanel><TextBlock Text="⚙" FontFamily="Segoe UI Symbol" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="הגדרות" FontSize="10" HorizontalAlignment="Center"/></StackPanel></Button>
+         </StackPanel>
+         <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,14,0,4">
+          <TextBlock Text="SAMSUNG" FontSize="9" FontWeight="Bold" Foreground="#D8E8FF" HorizontalAlignment="Center"/>
+          <TextBlock Text="Galaxy Buds3 FE" FontSize="8" Foreground="#829DC8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+      </Grid>
   </Grid>
  </DockPanel>
 </Window>
