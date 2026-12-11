@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateNavigationSelection(NavigationTabs.SelectedIndex);
         _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
         {
             LeftBatteryValue.Text = status.Left is int left ? $"{left}%" : "לא זמין";
