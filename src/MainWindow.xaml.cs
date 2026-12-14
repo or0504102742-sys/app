@@ -254,7 +254,7 @@ public partial class MainWindow : Window
         {
             var maximum = Math.Max(color.R, Math.Max(color.G, color.B));
             var minimum = Math.Min(color.R, Math.Min(color.G, color.B));
-            return maximum - minimum > 42;
+            return maximum - minimum > 75;
         }
 
         string SurfaceFor(Color source)
