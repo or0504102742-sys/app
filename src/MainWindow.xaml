@@ -435,7 +435,25 @@
       </Border>
      </StackPanel></ScrollViewer>
     </TabItem>
-   </TabControl>
+       <TabItem ToolTip="Buds Copilot – עוזר AI מקומי">
+     <TabItem.Header><TextBlock Text="&#xE8D2;" FontFamily="Segoe MDL2 Assets" FontSize="25" Foreground="#FFFFFF"/></TabItem.Header>
+     <Grid Margin="26">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel Grid.Row="0" Margin="0,0,0,14">
+       <TextBlock Text="Buds Copilot" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
+       <TextBlock Text="עוזר מקומי עבור Galaxy Buds Studio · ללא שירות ענן" FontSize="13" Foreground="#9AAAC2" Margin="0,5,0,0"/>
+      </StackPanel>
+      <Border Grid.Row="1" Background="#101B38" BorderBrush="#25416F" BorderThickness="1" CornerRadius="16" Padding="18">
+       <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="CopilotConversation" Text="שלום! אפשר לשאול על חיבור Bluetooth, אבחון, פרופילים ומגבלות Buds3 FE.&#x0a;&#x0a;העוזר ינסה להשתמש ב-Ollama מקומי אם הוא מותקן ופועל; אחרת יפעל מנוע כללים מקומי." Foreground="#F5F8FF" TextWrapping="Wrap" FontSize="14" LineHeight="23"/></ScrollViewer>
+      </Border>
+      <TextBox x:Name="CopilotPrompt" Grid.Row="2" MinHeight="48" Margin="0,12,0,6" ToolTip="כתוב שאלה לעוזר המקומי" />
+      <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+       <TextBlock x:Name="CopilotEngineStatus" Text="מוכן · AI מקומי אופציונלי" Foreground="#9AAAC2" VerticalAlignment="Center" Margin="0,0,12,0"/>
+       <Button Content="שלח שאלה" Click="CopilotSend_Click" Background="#075DD6" BorderBrush="#4B78B8" MinWidth="120"/>
+      </StackPanel>
+     </Grid>
+    </TabItem>
+</TabControl>
        <Border Grid.Column="1" Background="#0A1530" BorderBrush="#213D6C" BorderThickness="1,0,0,0" CornerRadius="18" Padding="8,10">
         <Grid>
          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -448,6 +466,7 @@
          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel x:Name="NavigationButtons" HorizontalAlignment="Center">
            <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית" ToolTipService.InitialShowDelay="250" ToolTipService.Placement="Left"><TextBlock Text="⌂" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+           <Button Style="{StaticResource NavButton}" Tag="9" Click="Nav_Click" ToolTip="Buds Copilot" ToolTipService.InitialShowDelay="250"><TextBlock Text="✧" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" ToolTip="סוללה" ToolTipService.InitialShowDelay="250"><TextBlock Text="◉" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" ToolTip="ביטול רעשים" ToolTipService.InitialShowDelay="250"><TextBlock Text="≋" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" ToolTip="שליטה במגע" ToolTipService.InitialShowDelay="250"><TextBlock Text="☝" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
