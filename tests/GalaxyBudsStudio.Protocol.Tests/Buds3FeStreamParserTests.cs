@@ -1,3 +1,4 @@
+using Xunit;
 using GalaxyBudsStudio.Protocol;
 using GalaxyBudsStudio.Services;
 
