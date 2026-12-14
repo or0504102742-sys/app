@@ -7,9 +7,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
 using GalaxyBudsStudio.Protocol;
+using Wpf.Ui.Appearance;
 
 namespace GalaxyBudsStudio;
 
@@ -25,14 +27,22 @@ public partial class MainWindow : Window
     private const byte VkVolumeMute = 0xAD, VkVolumeDown = 0xAE, VkVolumeUp = 0xAF;
 
     private readonly BluetoothRfcommClient _bluetooth = new();
+    private readonly DeviceCommandManager _commands;
+    private readonly BudsCopilotService _copilot = new();
+    private readonly LocalAiProviderService _aiService = new();
+    private List<LocalAiEndpointInfo> _discoveredEndpoints = [];
+    private LocalAiEndpointInfo? _selectedEndpoint;
+    private bool _refreshingAiEndpoints;
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
     private string _lastBluetoothError = "לא נרשמה שגיאה.";
     private bool _loadingAppearance = true;
+    private readonly Dictionary<(DependencyObject Node, string Property), Color> _originalThemeColors = new();
     private static readonly string AppearancePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GalaxyBudsStudio", "appearance.txt");
 
     public MainWindow()
     {
         InitializeComponent();
+        _commands = new DeviceCommandManager(_bluetooth);
         UpdateNavigationSelection(NavigationTabs.SelectedIndex);
         _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
         {
@@ -65,8 +75,13 @@ public partial class MainWindow : Window
         LongTouch.SelectedIndex = 0;
         DoubleTouch.SelectedIndex = 0;
         Directory.CreateDirectory(ProfileDirectory);
-        Loaded += (_, _) => RefreshBluetoothDevices();
-        Closed += (_, _) => _bluetooth.Dispose();
+        Loaded += async (_, _) =>
+        {
+            ApplyAppearance();
+            RefreshBluetoothDevices();
+            await RefreshAiEndpointsAsync();
+        };
+        Closed += (_, _) => { _bluetooth.Dispose(); _aiService.Dispose(); };
     }
 
 
@@ -100,29 +115,78 @@ public partial class MainWindow : Window
         catch { /* Use the default appearance if saved settings are unavailable. */ }
     }
 
+    private void ThemePreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button button &&
+            int.TryParse(button.Tag?.ToString(), out var themeIndex))
+            AppearanceTheme.SelectedIndex = Math.Clamp(themeIndex, 0, 2);
+    }
+
     private void ApplyAppearance()
     {
-        var themeIndex = AppearanceTheme.SelectedIndex;
-        var dark = themeIndex != 2;
-        var deep = themeIndex == 1;
+        var themeIndex = Math.Clamp(AppearanceTheme.SelectedIndex, 0, 2);
         var accent = AppearanceAccent.SelectedIndex switch
         {
             1 => "#8064D8", 2 => "#008C95", 3 => "#149B62", 4 => "#D84A8C",
             5 => "#D68B00", 6 => "#F06464", 7 => "#596579", 8 => "#4D9BCB",
-            _ => "#0381FE"
+            _ => themeIndex == 2 ? "#A58BFF" : "#0381FE"
         };
-        var panel = deep ? "#08132C" : dark ? "#0C1A38" : "#FFFFFF";
-        var background = deep ? "#050B1B" : dark ? "#07122A" : "#F3F5F9";
-        var primaryText = dark ? "#F2F4F8" : "#20232A";
-        var mutedText = dark ? "#9EADC4" : "#687080";
-        var border = dark ? "#25416F" : "#E2E5EB";
+        var (background, panel, panelAlt, primaryText, mutedText, border, secondaryAccent) = themeIndex switch
+        {
+            1 => ("#F2F5FA", "#FFFFFF", "#F7F9FD", "#141C2B", "#647287", "#E1E7F0", "#2A9D9A"),
+            2 => ("#090817", "#17132E", "#211B43", "#F7F2FF", "#C2B5E3", "#55468B", "#45D8EA"),
+            _ => ("#050B1B", "#101B38", "#17264A", "#F5F8FF", "#A9BCD6", "#315B8D", "#51D8D0")
+        };
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
+        var wpfTheme = themeIndex == 1 ? ApplicationTheme.Light : ApplicationTheme.Dark;
+        ApplicationThemeManager.Apply(wpfTheme);
+        ApplicationAccentColorManager.Apply(accentColor, wpfTheme);
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
-        var tint = new SolidColorBrush(Blend(accentColor, panelColor, dark ? 0.28 : 0.90));
+        var tint = new SolidColorBrush(Blend(accentColor, panelColor, themeIndex == 1 ? 0.92 : 0.22));
+
+        SetGradientResource("HeroGlassBackground", themeIndex switch
+        {
+            1 => new[] { "#FFFFFF", "#F4F7FC", "#EAF2FC" },
+            2 => new[] { "#30245B", "#17132E", "#102B4A" },
+            _ => new[] { "#1B2B50", "#111D39", "#182C4B" }
+        });
+        SetGradientResource("GlassPanelBackground", themeIndex switch
+        {
+            1 => new[] { "#FFFFFF", "#F7F9FD" },
+            2 => new[] { "#211B43", "#151127" },
+            _ => new[] { "#192B49", "#101B32" }
+        });
+        Resources["GlassShadow"] = new DropShadowEffect
+        {
+            Color = (Color)ColorConverter.ConvertFromString(themeIndex == 2 ? "#A58BFF" : accent),
+            BlurRadius = themeIndex == 1 ? 30 : themeIndex == 2 ? 34 : 24,
+            ShadowDepth = 0,
+            Opacity = themeIndex == 1 ? 0.12 : 0.24
+        };
+        Resources["SoftGlassShadow"] = new DropShadowEffect
+        {
+            Color = (Color)ColorConverter.ConvertFromString(themeIndex == 1 ? "#8091A8" : "#000000"),
+            BlurRadius = themeIndex == 1 ? 24 : 20,
+            ShadowDepth = themeIndex == 1 ? 3 : 5,
+            Opacity = themeIndex == 1 ? 0.12 : 0.28
+        };
+
         Background = BrushFrom(background);
-        AppTitle.Foreground = Brushes.White;
-        ConnectionStatus.Foreground = BrushFrom("#F6FAFF");
-        ApplyThemeToTree(this, dark, accent, panel, primaryText, mutedText, border, tint);
+        AppTitle.Foreground = BrushFrom(primaryText);
+        ConnectionStatus.Foreground = BrushFrom(mutedText);
+        Resources["ThemeBackgroundBrush"] = BrushFrom(background);
+        Resources["ThemePanelBrush"] = BrushFrom(panel);
+        Resources["ThemePanelAltBrush"] = BrushFrom(panelAlt);
+        Resources["ThemeTextBrush"] = BrushFrom(primaryText);
+        Resources["ThemeMutedBrush"] = BrushFrom(mutedText);
+        Resources["ThemeBorderBrush"] = BrushFrom(border);
+        Resources["ThemeAccentBrush"] = BrushFrom(accent);
+        Resources["ThemeSecondaryAccentBrush"] = BrushFrom(secondaryAccent);
+        ApplyThemeToTree(this, themeIndex, accent, secondaryAccent, panel, panelAlt,
+            primaryText, mutedText, border, tint);
+        AppTitle.Foreground = BrushFrom(primaryText);
+        ConnectionStatus.Foreground = BrushFrom(mutedText);
+        UpdateNavigationSelection(NavigationTabs.SelectedIndex);
     }
 
     private static Geometry CreateBatteryArc(int? percentage)
@@ -135,7 +199,8 @@ public partial class MainWindow : Window
         var radians = (-90.0 + sweep) * Math.PI / 180.0;
         var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
         var figure = new PathFigure { StartPoint = new Point(center, center - radius), IsClosed = false };
-        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, sweep > 180, SweepDirection.Clockwise, true));
+        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, sweep > 180,
+            SweepDirection.Clockwise, true));
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
         return geometry;
@@ -144,36 +209,126 @@ public partial class MainWindow : Window
     private static Color Blend(Color source, Color target, double amount)
     {
         amount = Math.Clamp(amount, 0, 1);
-        return Color.FromRgb((byte)(source.R * amount + target.R * (1 - amount)),
+        return Color.FromRgb(
+            (byte)(source.R * amount + target.R * (1 - amount)),
             (byte)(source.G * amount + target.G * (1 - amount)),
             (byte)(source.B * amount + target.B * (1 - amount)));
     }
 
-    private static SolidColorBrush BrushFrom(string color) => new((Color)ColorConverter.ConvertFromString(color));
+    private static SolidColorBrush BrushFrom(string color) =>
+        new((Color)ColorConverter.ConvertFromString(color));
 
-    private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel,
-        string primaryText, string mutedText, string border, Brush accentTint)
+    private void SetGradientResource(string key, string[] colors)
     {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        for (var i = 0; i < colors.Length; i++)
+        {
+            var offset = colors.Length == 1 ? 0 : (double)i / (colors.Length - 1);
+            brush.GradientStops.Add(new GradientStop(
+                (Color)ColorConverter.ConvertFromString(colors[i]), offset));
+        }
+        Resources[key] = brush;
+    }
+
+    private void ApplyThemeToTree(DependencyObject node, int themeIndex, string accent,
+        string secondaryAccent, string panel, string panelAlt, string primaryText,
+        string mutedText, string border, Brush accentTint)
+    {
+        Color Original(Brush? brush, string property)
+        {
+            if (brush is not SolidColorBrush solid) return Colors.Transparent;
+            var key = (node, property);
+            if (!_originalThemeColors.TryGetValue(key, out var original))
+            {
+                original = solid.Color;
+                _originalThemeColors[key] = original;
+            }
+            return original;
+        }
+
+        bool IsAccentColor(Color color)
+        {
+            var maximum = Math.Max(color.R, Math.Max(color.G, color.B));
+            var minimum = Math.Min(color.R, Math.Min(color.G, color.B));
+            return maximum - minimum > 75;
+        }
+
+        string SurfaceFor(Color source)
+        {
+            var luminance = (0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B) / 255.0;
+            if (IsAccentColor(source) && luminance > 0.20) return accent;
+            if (luminance < 0.12) return themeIndex == 1 ? panelAlt : panel;
+            if (luminance < 0.38) return panel;
+            return panelAlt;
+        }
+
         if (node is Border card)
         {
-            if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
-            if (IsColor(card.Background, "#E9EDFF")) card.Background = accentTint;
-            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
+            var source = Original(card.Background, "Border.Background");
+            if (card.Background is SolidColorBrush && source != Colors.Transparent)
+                card.Background = BrushFrom(SurfaceFor(source));
+
+            var edge = Original(card.BorderBrush, "Border.BorderBrush");
+            if (card.BorderBrush is SolidColorBrush && edge != Colors.Transparent)
+                card.BorderBrush = BrushFrom(IsAccentColor(edge) ? accent : border);
+
+            card.CornerRadius = themeIndex switch
+            {
+                1 => new CornerRadius(22),
+                2 => new CornerRadius(26),
+                _ => new CornerRadius(18)
+            };
+            if (card.Effect is DropShadowEffect)
+            {
+                card.Effect = new DropShadowEffect
+                {
+                    Color = (Color)ColorConverter.ConvertFromString(
+                        themeIndex == 2 ? "#8E70E8" : themeIndex == 1 ? "#8295AE" : accent),
+                    BlurRadius = themeIndex == 1 ? 22 : themeIndex == 2 ? 32 : 24,
+                    ShadowDepth = themeIndex == 1 ? 3 : 5,
+                    Opacity = themeIndex == 1 ? 0.12 : 0.22
+                };
+            }
         }
+
         if (node is Control control)
         {
-            if (IsColor(control.Background, "#FFFFFF")) control.Background = BrushFrom(panel);
-            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")) control.Background = BrushFrom(accent);
-            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")) control.Foreground = BrushFrom(primaryText);
+            var source = Original(control.Background, "Control.Background");
+            if (control.Background is SolidColorBrush && source != Colors.Transparent)
+                control.Background = BrushFrom(SurfaceFor(source));
+
+            var foreground = Original(control.Foreground, "Control.Foreground");
+            if (control.Foreground is SolidColorBrush && foreground != Colors.Transparent)
+                control.Foreground = BrushFrom(foreground.R > 225 && foreground.G > 225 && foreground.B > 225
+                    ? primaryText : mutedText);
+
+            if (control is ProgressBar progress)
+            {
+                progress.Foreground = BrushFrom(accent);
+                progress.Background = BrushFrom(panelAlt);
+            }
         }
+
         if (node is TextBlock text)
         {
-            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")) text.Foreground = BrushFrom(primaryText);
-            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")) text.Foreground = BrushFrom(accent);
-            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280") || IsColor(text.Foreground, "#525B6B")) text.Foreground = BrushFrom(mutedText);
+            var source = Original(text.Foreground, "TextBlock.Foreground");
+            if (text.Foreground is SolidColorBrush && source != Colors.Transparent)
+            {
+                var luminance = (0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B) / 255.0;
+                var nearWhite = source.R > 225 && source.G > 225 && source.B > 225;
+                text.Foreground = BrushFrom(nearWhite ? primaryText :
+                    IsAccentColor(source) && luminance > 0.25 ? secondaryAccent : mutedText);
+            }
         }
+
         var count = VisualTreeHelper.GetChildrenCount(node);
-        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
+        for (var i = 0; i < count; i++)
+            ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), themeIndex, accent,
+                secondaryAccent, panel, panelAlt, primaryText, mutedText, border, accentTint);
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
@@ -194,8 +349,10 @@ public partial class MainWindow : Window
         foreach (var button in NavigationButtons.Children.OfType<Button>())
         {
             var selected = int.TryParse(button.Tag?.ToString(), out var index) && index == selectedIndex;
-            button.Background = BrushFrom(selected ? "#075DD6" : "#101E3C");
-            button.BorderBrush = BrushFrom(selected ? "#53B5FF" : "#263F6B");
+            button.Background = selected
+                ? Resources["ThemeAccentBrush"] as Brush ?? BrushFrom("#0381FE")
+                : Resources["ThemePanelAltBrush"] as Brush ?? BrushFrom("#17264A");
+            button.BorderBrush = Resources["ThemeBorderBrush"] as Brush ?? BrushFrom("#315B8D");
         }
     }
 
@@ -273,13 +430,100 @@ public partial class MainWindow : Window
         ConnectionStatus.Text = "החיבור נותק.";
     }
 
-    private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private async void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // Selection is a local preference only. The 0x79 command is still experimental
-        // and must not be transmitted until its payload and read-back are hardware-verified.
-        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        ConnectionStatus.Text = "נבחרה העדפת מצב שמע בממשק בלבד. לא נשלחה פקודה: פקודת ANC עדיין לא אומתה מול Buds3 FE.";
+        if (NoiseMode.SelectedIndex < 0 || _commands is null) return;
+        var result = await _commands.SetNoiseModeAsync(NoiseMode.SelectedIndex);
+        ConnectionStatus.Text = result.Status switch
+        {
+            DeviceCommandStatus.Failed => "Failed · " + result.Message,
+            DeviceCommandStatus.CannotVerify => "Cannot Verify · " + result.Message,
+            _ => "Success · " + result.Message
+        };
     }
+
+    private async void CopilotSend_Click(object sender, RoutedEventArgs e)
+    {
+        var question = CopilotPrompt.Text.Trim();
+        if (string.IsNullOrWhiteSpace(question)) return;
+        CopilotPrompt.Clear();
+        CopilotConversation.Text += $"\\n\\nאתה: {question}\\n";
+        CopilotEngineStatus.Text = "העוזר חושב…";
+        try
+        {
+            var diagnostics = $"ערוץ RFCOMM פתוח לפי התוכנה: {(_bluetooth.IsConnected ? "כן" : "לא")}; התקנים מצומדים שנמצאו: {_pairedDevices.Count}; התקן נבחר: {(DevicePicker.SelectedItem as BluetoothDeviceEntry)?.Name ?? "לא נבחר"}; שגיאה אחרונה: {_lastBluetoothError}";
+            if (_selectedEndpoint is not null && AiModelCombo.SelectedItem is string selectedModel)
+            {
+                var answer = await _aiService.AskAsync(_selectedEndpoint, selectedModel, question);
+                CopilotConversation.Text += $"Copilot ({_selectedEndpoint.DisplayName} · {selectedModel}): {answer}\\n";
+                CopilotEngineStatus.Text = $"{_selectedEndpoint.DisplayName} · {selectedModel}";
+            }
+            else
+            {
+                var result = await _copilot.AskAsync(question, diagnostics);
+                CopilotConversation.Text += $"Copilot ({result.Engine}): {result.Reply}\\n";
+                CopilotEngineStatus.Text = result.Engine;
+            }
+        }
+        catch (Exception ex)
+        {
+            CopilotConversation.Text += $"Copilot: לא ניתן להשיב: {ex.Message}\\n";
+            CopilotEngineStatus.Text = "שגיאה";
+        }
+    }
+
+    private async Task RefreshAiEndpointsAsync()
+    {
+        if (_refreshingAiEndpoints) return;
+        _refreshingAiEndpoints = true;
+        AiServerStatusText.Text = "סורק שרתי AI מקומיים...";
+        try
+        {
+            _discoveredEndpoints = await _aiService.DiscoverAvailableEndpointsAsync();
+            AiEndpointCombo.ItemsSource = _discoveredEndpoints;
+            AiEndpointCombo.DisplayMemberPath = nameof(LocalAiEndpointInfo.DisplayName);
+            if (_discoveredEndpoints.Count > 0)
+            {
+                AiEndpointCombo.SelectedIndex = 0;
+                _selectedEndpoint = _discoveredEndpoints[0];
+                PopulateModelsForEndpoint(_selectedEndpoint);
+                AiServerStatusText.Text = $"נמצאו {_discoveredEndpoints.Count} שרתים מקומיים. בחירת שרת אינה מעידה על חיבור לאוזניות.";
+                AiServerStatusText.Foreground = Brushes.LightGreen;
+            }
+            else
+            {
+                _selectedEndpoint = null;
+                AiModelCombo.ItemsSource = null;
+                AiServerStatusText.Text = "לא זוהה Ollama או llama-server פעיל. אפשר להשתמש בעוזר המקומי הבסיסי.";
+                AiServerStatusText.Foreground = Brushes.Salmon;
+            }
+        }
+        catch (Exception ex)
+        {
+            _selectedEndpoint = null;
+            AiModelCombo.ItemsSource = null;
+            AiServerStatusText.Text = "סריקת AI נכשלה: " + ex.Message;
+            AiServerStatusText.Foreground = Brushes.Salmon;
+        }
+        finally { _refreshingAiEndpoints = false; }
+    }
+
+    private void PopulateModelsForEndpoint(LocalAiEndpointInfo endpoint)
+    {
+        AiModelCombo.ItemsSource = endpoint.Models;
+        AiModelCombo.SelectedIndex = endpoint.Models.Count > 0 ? 0 : -1;
+    }
+
+    private void AiEndpointCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AiEndpointCombo.SelectedItem is not LocalAiEndpointInfo endpoint) return;
+        _selectedEndpoint = endpoint;
+        PopulateModelsForEndpoint(endpoint);
+        AiServerStatusText.Text = $"נבחר שרת מקומי: {endpoint.DisplayName}";
+        AiServerStatusText.Foreground = Brushes.LightGreen;
+    }
+
+    private async void RefreshAiEndpoints_Click(object sender, RoutedEventArgs e) => await RefreshAiEndpointsAsync();
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
     {

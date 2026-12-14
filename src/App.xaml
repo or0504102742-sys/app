@@ -1,32 +1,39 @@
 <Application x:Class="GalaxyBudsStudio.App"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  StartupUri="MainWindow.xaml">
  <Application.Resources>
-  <SolidColorBrush x:Key="Bg" Color="#050B1B"/>
-  <SolidColorBrush x:Key="Panel" Color="#0C1A38"/>
-  <SolidColorBrush x:Key="PanelAlt" Color="#14264D"/>
-  <SolidColorBrush x:Key="Accent" Color="#168CFF"/>
-  <SolidColorBrush x:Key="AccentGlow" Color="#26D7F2"/>
-  <SolidColorBrush x:Key="TextPrimary" Color="#F5F8FF"/>
-  <SolidColorBrush x:Key="TextSecondary" Color="#A8BCE0"/>
-  <Style TargetType="Window">
-   <Setter Property="FontFamily" Value="Segoe UI"/>
-   <Setter Property="Foreground" Value="#F5F8FF"/>
-   <Setter Property="Background" Value="#050B1B"/>
-   <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
-   <Setter Property="SnapsToDevicePixels" Value="True"/>
-  </Style>
-  <Style TargetType="TextBlock">
-   <Setter Property="Foreground" Value="#F5F8FF"/>
-   <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
-   <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
-  </Style>
-  <Style TargetType="ProgressBar">
-   <Setter Property="Height" Value="8"/>
-   <Setter Property="Background" Value="#26364D"/>
-   <Setter Property="Foreground" Value="#168CFF"/>
-   <Setter Property="BorderThickness" Value="0"/>
-  </Style>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries>
+    <ui:ThemesDictionary Theme="Dark" />
+    <ui:ControlsDictionary />
+   </ResourceDictionary.MergedDictionaries>
+   <SolidColorBrush x:Key="Bg" Color="#050B1B"/>
+   <SolidColorBrush x:Key="Panel" Color="#0C1A38"/>
+   <SolidColorBrush x:Key="PanelAlt" Color="#14264D"/>
+   <SolidColorBrush x:Key="Accent" Color="#168CFF"/>
+   <SolidColorBrush x:Key="AccentGlow" Color="#26D7F2"/>
+   <SolidColorBrush x:Key="TextPrimary" Color="#F5F8FF"/>
+   <SolidColorBrush x:Key="TextSecondary" Color="#A8BCE0"/>
+   <Style TargetType="Window">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="Foreground" Value="#F5F8FF"/>
+    <Setter Property="Background" Value="#050B1B"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+   </Style>
+   <Style TargetType="TextBlock">
+    <Setter Property="Foreground" Value="#F5F8FF"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+   </Style>
+   <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="8"/>
+    <Setter Property="Background" Value="#26364D"/>
+    <Setter Property="Foreground" Value="#168CFF"/>
+    <Setter Property="BorderThickness" Value="0"/>
+   </Style>
+  </ResourceDictionary>
  </Application.Resources>
 </Application>
