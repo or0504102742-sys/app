@@ -345,7 +345,7 @@
        </StackPanel>
       </Border>
       </ui:Card>
-      <Borderundefined הם אינם מעידים על שינוי מצב Bluetooth או על כתיבת הגדרות לאוזניות." Foreground="#9FB1C8" TextWrapping="Wrap" Margin="6,14"/>
+      <TextBlock Text="הפקדים מפעילים מקשי מדיה של Windows. הם אינם מעידים על שינוי מצב Bluetooth או על כתיבת הגדרות לאוזניות." Foreground="#9FB1C8" TextWrapping="Wrap" Margin="6,14"/>
      </StackPanel></ScrollViewer>
     </TabItem>
     <TabItem ToolTip="אקולייזר" ToolTipService.InitialShowDelay="300">
@@ -353,8 +353,6 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,18,18,22">
       <TextBlock Text="אקולייזר" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
       <TextBlock Text="כוונון העדפות הצליל לשמירה בפרופיל המקומי." Foreground="#B6C8E8" Margin="0,5,0,20"/>
-      <ui:Card Padding="18" Margin="0,4,0,12">
-      <ui:Card Padding="18" Margin="0,4,0,12">
       <ui:Card Padding="18" Margin="0,4,0,12">
       <Border Background="#101D3B" BorderBrush="#344968" BorderThickness="1" CornerRadius="20" Padding="22">
        <StackPanel>
@@ -381,6 +379,7 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,18,18,22">
       <TextBlock Text="הפרופילים שלי" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
       <TextBlock Text="שמור שילובי העדפות במחשב וטען אותם בכל עת." Foreground="#B6C8E8" Margin="0,5,0,20"/>
+      <ui:Card Padding="18" Margin="0,4,0,12">
       <Border Background="#101D3B" BorderBrush="#344968" BorderThickness="1" CornerRadius="20" Padding="22">
        <StackPanel>
         <TextBlock Text="שם הפרופיל" Foreground="#C9D8EB" FontWeight="SemiBold"/>
@@ -404,6 +403,7 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,18,18,22">
       <TextBlock Text="אבחון ותמיכה" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
       <TextBlock Text="הפק דוח מקומי כדי לבדוק חיבור, מערכת ופרטי שגיאות." Foreground="#B6C8E8" Margin="0,5,0,20"/>
+      <ui:Card Padding="18" Margin="0,4,0,12">
       <Border Background="#101D3B" BorderBrush="#344968" BorderThickness="1" CornerRadius="20" Padding="22">
        <StackPanel>
         <TextBlock Text="דוח אבחון" Foreground="#EAF1FB" FontSize="18" FontWeight="SemiBold"/>
