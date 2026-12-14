@@ -514,7 +514,7 @@
          </StackPanel>
          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel x:Name="NavigationButtons" HorizontalAlignment="Center">
-           <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית" ToolTipService.InitialShowDelay="250"><TextBlock Text="⌂" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+           <Button Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" ToolTip="בית" ToolTipService.InitialShowDelay="250" ToolTipService.Placement="Left"><TextBlock Text="⌂" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" ToolTip="סוללה" ToolTipService.InitialShowDelay="250"><TextBlock Text="◉" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" ToolTip="ביטול רעשים" ToolTipService.InitialShowDelay="250"><TextBlock Text="≋" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
            <Button Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" ToolTip="שליטה במגע" ToolTipService.InitialShowDelay="250"><TextBlock Text="☝" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
@@ -525,10 +525,7 @@
            <Button Style="{StaticResource NavButton}" Tag="8" Click="Nav_Click" ToolTip="הגדרות" ToolTipService.InitialShowDelay="250"><TextBlock Text="⚙" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
           </StackPanel>
          </ScrollViewer>
-         <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,14,0,4">
-          <TextBlock Text="SAMSUNG" FontSize="9" FontWeight="Bold" Foreground="#D8E8FF" HorizontalAlignment="Center"/>
-          <TextBlock Text="Galaxy Buds3 FE" FontSize="8" Foreground="#829DC8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-         </StackPanel>
+         <Border Grid.Row="2" Width="8" Height="8" CornerRadius="4" Background="#31D9D0" HorizontalAlignment="Center" Margin="0,18,0,8" ToolTip="Galaxy Buds Studio"/>
         </Grid>
        </Border>
       </Grid>
