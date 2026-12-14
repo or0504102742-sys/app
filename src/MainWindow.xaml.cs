@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private const byte VkVolumeMute = 0xAD, VkVolumeDown = 0xAE, VkVolumeUp = 0xAF;
 
     private readonly BluetoothRfcommClient _bluetooth = new();
+    private readonly DeviceCommandManager _commands;
     private readonly BudsCopilotService _copilot = new();
     private readonly LocalAiProviderService _aiService = new();
     private List<LocalAiEndpointInfo> _discoveredEndpoints = [];
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _commands = new DeviceCommandManager(_bluetooth);
         UpdateNavigationSelection(NavigationTabs.SelectedIndex);
         _bluetooth.BatteryUpdated += status => Dispatcher.Invoke(() =>
         {
@@ -282,12 +284,16 @@ public partial class MainWindow : Window
         ConnectionStatus.Text = "החיבור נותק.";
     }
 
-    private void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private async void NoiseMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // Selection is a local preference only. The 0x79 command is still experimental
-        // and must not be transmitted until its payload and read-back are hardware-verified.
-        if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
-        ConnectionStatus.Text = "נבחרה העדפת מצב שמע בממשק בלבד. לא נשלחה פקודה: פקודת ANC עדיין לא אומתה מול Buds3 FE.";
+        if (NoiseMode.SelectedIndex < 0 || _commands is null) return;
+        var result = await _commands.SetNoiseModeAsync(NoiseMode.SelectedIndex);
+        ConnectionStatus.Text = result.Status switch
+        {
+            DeviceCommandStatus.Failed => "Failed · " + result.Message,
+            DeviceCommandStatus.CannotVerify => "Cannot Verify · " + result.Message,
+            _ => "Success · " + result.Message
+        };
     }
 
     private async void CopilotSend_Click(object sender, RoutedEventArgs e)
