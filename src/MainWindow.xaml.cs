@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
 using GalaxyBudsStudio.Protocol;
@@ -187,6 +188,35 @@ public partial class MainWindow : Window
         ConnectionStatus.Foreground = BrushFrom(mutedText);
         UpdateNavigationSelection(NavigationTabs.SelectedIndex);
     }
+
+    private static Geometry CreateBatteryArc(int? percentage)
+    {
+        if (percentage is null || percentage.Value <= 0) return Geometry.Empty;
+        var value = Math.Clamp(percentage.Value, 0, 100);
+        const double center = 52;
+        const double radius = 43;
+        var sweep = Math.Min(359.9, 360.0 * value / 100.0);
+        var radians = (-90.0 + sweep) * Math.PI / 180.0;
+        var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
+        var figure = new PathFigure { StartPoint = new Point(center, center - radius), IsClosed = false };
+        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, sweep > 180,
+            SweepDirection.Clockwise, true));
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        return geometry;
+    }
+
+    private static Color Blend(Color source, Color target, double amount)
+    {
+        amount = Math.Clamp(amount, 0, 1);
+        return Color.FromRgb(
+            (byte)(source.R * amount + target.R * (1 - amount)),
+            (byte)(source.G * amount + target.G * (1 - amount)),
+            (byte)(source.B * amount + target.B * (1 - amount)));
+    }
+
+    private static SolidColorBrush BrushFrom(string color) =>
+        new((Color)ColorConverter.ConvertFromString(color));
 
     private void SetGradientResource(string key, string[] colors)
     {
