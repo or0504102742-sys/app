@@ -297,6 +297,7 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,18,18,22">
       <TextBlock Text="פקדי מגע" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
       <TextBlock Text="התאם את מפת הפעולות הרצויה ושמור אותה בפרופיל מקומי." Foreground="#B6C8E8" Margin="0,5,0,20"/>
+      <ui:Card Padding="16" Margin="0,4,0,12">
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <Border Background="#101D3B" BorderBrush="#2D4564" BorderThickness="1" CornerRadius="18" Padding="20" Margin="4">
@@ -316,6 +317,7 @@
         </StackPanel>
        </Border>
       </Grid>
+      </ui:Card>
       <Border Background="#2A241D" BorderBrush="#6E5636" BorderThickness="1" CornerRadius="14" Padding="15" Margin="4,14,4,0">
        <TextBlock Text="מגבלת חומרה: מיפוי המחוות לא נכתב כרגע לאוזניות. ההגדרות כאן נשמרות במחשב בלבד, וזיהוי הקשות מהאוזניות עדיין לא מאומת." Foreground="#E8D1A9" TextWrapping="Wrap"/>
       </Border>
@@ -422,6 +424,7 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,18,18,22">
       <TextBlock Text="הגדרות התוכנה" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
       <TextBlock Text="מראה, קישוריות וקיצורי דרך של Windows." Foreground="#B6C8E8" Margin="0,5,0,20"/>
+      <ui:Card Padding="14" Margin="0,4,0,12">
       <Border Background="#101D3B" BorderBrush="#344968" BorderThickness="1" CornerRadius="20" Padding="20" Margin="0,0,0,14">
        <StackPanel>
         <TextBlock Text="ערכת תצוגה" Foreground="#EAF1FB" FontSize="16" FontWeight="SemiBold"/>
@@ -450,6 +453,7 @@
         </WrapPanel>
        </StackPanel>
       </Border>
+      </ui:Card>
       <Border Background="#101D3B" BorderBrush="#344968" BorderThickness="1" CornerRadius="20" Padding="20">
        <StackPanel>
         <TextBlock Text="כלי Windows" Foreground="#EAF1FB" FontSize="16" FontWeight="SemiBold"/>
@@ -475,17 +479,19 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <ComboBox x:Name="AiEndpointCombo" Grid.Column="0" SelectionChanged="AiEndpointCombo_SelectionChanged" ToolTip="שרת AI מקומי"/>
         <ComboBox x:Name="AiModelCombo" Grid.Column="1" ToolTip="מודל מקומי"/>
-        <Button Grid.Column="2" Content="↻ סרוק" Click="RefreshAiEndpoints_Click" Background="#142B52" BorderBrush="#315A91"/>
+        <ui:Button Grid.Column="2" Content="↻ סרוק" Click="RefreshAiEndpoints_Click" Margin="4" Padding="12,8"/>
        </Grid>
        <TextBlock x:Name="AiServerStatusText" Text="מאתר שרתי AI מקומיים..." FontSize="11" Foreground="#9AAAC2" Margin="4,4,0,0"/>
       </StackPanel>
-      <Border Grid.Row="1" Background="{StaticResource GlassPanelBackground}" BorderBrush="#315B8D" BorderThickness="1" CornerRadius="20" Padding="18" Effect="{StaticResource SoftGlassShadow}">
+      <ui:Card Grid.Row="1" Padding="12" Margin="0,4">
+      <Border Grid.Row="1" Background="{DynamicResource GlassPanelBackground}" BorderBrush="#315B8D" BorderThickness="1" CornerRadius="20" Padding="18" Effect="{DynamicResource SoftGlassShadow}">
        <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="CopilotConversation" Text="שלום! אפשר לשאול על חיבור Bluetooth, אבחון, פרופילים ומגבלות Buds3 FE.&#x0a;&#x0a;העוזר ינסה להשתמש ב-Ollama מקומי אם הוא מותקן ופועל; אחרת יפעל מנוע כללים מקומי." Foreground="#F5F8FF" TextWrapping="Wrap" FontSize="14" LineHeight="23"/></ScrollViewer>
       </Border>
+      </ui:Card>
       <TextBox x:Name="CopilotPrompt" Grid.Row="2" MinHeight="48" Margin="0,12,0,6" ToolTip="כתוב שאלה לעוזר המקומי" />
       <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
        <TextBlock x:Name="CopilotEngineStatus" Text="מוכן · AI מקומי אופציונלי" Foreground="#9AAAC2" VerticalAlignment="Center" Margin="0,0,12,0"/>
-       <Button Content="שלח שאלה" Click="CopilotSend_Click" Background="#075DD6" BorderBrush="#4B78B8" MinWidth="120"/>
+       <ui:Button Content="שלח שאלה" Click="CopilotSend_Click" Margin="4" Padding="16,10" MinWidth="120"/>
       </StackPanel>
      </Grid>
     </TabItem>
