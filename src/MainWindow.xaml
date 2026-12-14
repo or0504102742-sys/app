@@ -442,6 +442,13 @@
       <StackPanel Grid.Row="0" Margin="0,0,0,14">
        <TextBlock Text="Buds Copilot" FontSize="28" FontWeight="Bold" Foreground="#F5F8FF"/>
        <TextBlock Text="עוזר מקומי עבור Galaxy Buds Studio · ללא שירות ענן" FontSize="13" Foreground="#9AAAC2" Margin="0,5,0,0"/>
+       <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ComboBox x:Name="AiEndpointCombo" Grid.Column="0" SelectionChanged="AiEndpointCombo_SelectionChanged" ToolTip="שרת AI מקומי"/>
+        <ComboBox x:Name="AiModelCombo" Grid.Column="1" ToolTip="מודל מקומי"/>
+        <Button Grid.Column="2" Content="↻ סרוק" Click="RefreshAiEndpoints_Click" Background="#142B52" BorderBrush="#315A91"/>
+       </Grid>
+       <TextBlock x:Name="AiServerStatusText" Text="מאתר שרתי AI מקומיים..." FontSize="11" Foreground="#9AAAC2" Margin="4,4,0,0"/>
       </StackPanel>
       <Border Grid.Row="1" Background="#101B38" BorderBrush="#25416F" BorderThickness="1" CornerRadius="16" Padding="18">
        <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="CopilotConversation" Text="שלום! אפשר לשאול על חיבור Bluetooth, אבחון, פרופילים ומגבלות Buds3 FE.&#x0a;&#x0a;העוזר ינסה להשתמש ב-Ollama מקומי אם הוא מותקן ופועל; אחרת יפעל מנוע כללים מקומי." Foreground="#F5F8FF" TextWrapping="Wrap" FontSize="14" LineHeight="23"/></ScrollViewer>
