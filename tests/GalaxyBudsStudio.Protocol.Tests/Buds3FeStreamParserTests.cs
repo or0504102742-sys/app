@@ -1,4 +1,5 @@
 using GalaxyBudsStudio.Protocol;
+using GalaxyBudsStudio.Services;
 
 namespace GalaxyBudsStudio.Protocol.Tests;
 
@@ -51,6 +52,18 @@ public sealed class Buds3FeStreamParserTests
         var parser = new Buds3FeStreamParser();
 
         Assert.Empty(parser.Feed(frame));
+    }
+
+    [Fact]
+    public async Task UnverifiedNoiseCommandIsNotReportedAsSuccess()
+    {
+        using var bluetooth = new BluetoothRfcommClient();
+        var manager = new DeviceCommandManager(bluetooth);
+
+        var result = await manager.SetNoiseModeAsync(1);
+
+        Assert.Equal(DeviceCommandStatus.Failed, result.Status);
+        Assert.False(result.CommandTransmitted);
     }
 
     [Fact]
