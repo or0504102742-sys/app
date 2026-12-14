@@ -26,6 +26,10 @@ public partial class MainWindow : Window
 
     private readonly BluetoothRfcommClient _bluetooth = new();
     private readonly BudsCopilotService _copilot = new();
+    private readonly LocalAiProviderService _aiService = new();
+    private List<LocalAiEndpointInfo> _discoveredEndpoints = [];
+    private LocalAiEndpointInfo? _selectedEndpoint;
+    private bool _refreshingAiEndpoints;
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
     private string _lastBluetoothError = "לא נרשמה שגיאה.";
     private bool _loadingAppearance = true;
@@ -66,8 +70,12 @@ public partial class MainWindow : Window
         LongTouch.SelectedIndex = 0;
         DoubleTouch.SelectedIndex = 0;
         Directory.CreateDirectory(ProfileDirectory);
-        Loaded += (_, _) => RefreshBluetoothDevices();
-        Closed += (_, _) => _bluetooth.Dispose();
+        Loaded += async (_, _) =>
+        {
+            RefreshBluetoothDevices();
+            await RefreshAiEndpointsAsync();
+        };
+        Closed += (_, _) => { _bluetooth.Dispose(); _aiService.Dispose(); };
     }
 
 
@@ -292,9 +300,18 @@ public partial class MainWindow : Window
         try
         {
             var diagnostics = $"ערוץ RFCOMM פתוח לפי התוכנה: {(_bluetooth.IsConnected ? "כן" : "לא")}; התקנים מצומדים שנמצאו: {_pairedDevices.Count}; התקן נבחר: {(DevicePicker.SelectedItem as BluetoothDeviceEntry)?.Name ?? "לא נבחר"}; שגיאה אחרונה: {_lastBluetoothError}";
-            var result = await _copilot.AskAsync(question, diagnostics);
-            CopilotConversation.Text += $"Copilot ({result.Engine}): {result.Reply}\\n";
-            CopilotEngineStatus.Text = result.Engine;
+            if (_selectedEndpoint is not null && AiModelCombo.SelectedItem is string selectedModel)
+            {
+                var answer = await _aiService.AskAsync(_selectedEndpoint, selectedModel, question);
+                CopilotConversation.Text += $"Copilot ({_selectedEndpoint.DisplayName} · {selectedModel}): {answer}\\n";
+                CopilotEngineStatus.Text = $"{_selectedEndpoint.DisplayName} · {selectedModel}";
+            }
+            else
+            {
+                var result = await _copilot.AskAsync(question, diagnostics);
+                CopilotConversation.Text += $"Copilot ({result.Engine}): {result.Reply}\\n";
+                CopilotEngineStatus.Text = result.Engine;
+            }
         }
         catch (Exception ex)
         {
@@ -302,6 +319,59 @@ public partial class MainWindow : Window
             CopilotEngineStatus.Text = "שגיאה";
         }
     }
+
+    private async Task RefreshAiEndpointsAsync()
+    {
+        if (_refreshingAiEndpoints) return;
+        _refreshingAiEndpoints = true;
+        AiServerStatusText.Text = "סורק שרתי AI מקומיים...";
+        try
+        {
+            _discoveredEndpoints = await _aiService.DiscoverAvailableEndpointsAsync();
+            AiEndpointCombo.ItemsSource = _discoveredEndpoints;
+            AiEndpointCombo.DisplayMemberPath = nameof(LocalAiEndpointInfo.DisplayName);
+            if (_discoveredEndpoints.Count > 0)
+            {
+                AiEndpointCombo.SelectedIndex = 0;
+                _selectedEndpoint = _discoveredEndpoints[0];
+                PopulateModelsForEndpoint(_selectedEndpoint);
+                AiServerStatusText.Text = $"נמצאו {_discoveredEndpoints.Count} שרתים מקומיים. בחירת שרת אינה מעידה על חיבור לאוזניות.";
+                AiServerStatusText.Foreground = Brushes.LightGreen;
+            }
+            else
+            {
+                _selectedEndpoint = null;
+                AiModelCombo.ItemsSource = null;
+                AiServerStatusText.Text = "לא זוהה Ollama או llama-server פעיל. אפשר להשתמש בעוזר המקומי הבסיסי.";
+                AiServerStatusText.Foreground = Brushes.Salmon;
+            }
+        }
+        catch (Exception ex)
+        {
+            _selectedEndpoint = null;
+            AiModelCombo.ItemsSource = null;
+            AiServerStatusText.Text = "סריקת AI נכשלה: " + ex.Message;
+            AiServerStatusText.Foreground = Brushes.Salmon;
+        }
+        finally { _refreshingAiEndpoints = false; }
+    }
+
+    private void PopulateModelsForEndpoint(LocalAiEndpointInfo endpoint)
+    {
+        AiModelCombo.ItemsSource = endpoint.Models;
+        AiModelCombo.SelectedIndex = endpoint.Models.Count > 0 ? 0 : -1;
+    }
+
+    private void AiEndpointCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (AiEndpointCombo.SelectedItem is not LocalAiEndpointInfo endpoint) return;
+        _selectedEndpoint = endpoint;
+        PopulateModelsForEndpoint(endpoint);
+        AiServerStatusText.Text = $"נבחר שרת מקומי: {endpoint.DisplayName}";
+        AiServerStatusText.Foreground = Brushes.LightGreen;
+    }
+
+    private async void RefreshAiEndpoints_Click(object sender, RoutedEventArgs e) => await RefreshAiEndpointsAsync();
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
     {
