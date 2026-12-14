@@ -155,19 +155,20 @@ public partial class MainWindow : Window
             2 => new[] { "#211B43", "#151127" },
             _ => new[] { "#192B49", "#101B32" }
         });
-        if (Resources["GlassShadow"] is DropShadowEffect glassShadow)
+        Resources["GlassShadow"] = new DropShadowEffect
         {
-            glassShadow.Color = (Color)ColorConverter.ConvertFromString(themeIndex == 2 ? "#A58BFF" : accent);
-            glassShadow.BlurRadius = themeIndex == 1 ? 30 : themeIndex == 2 ? 34 : 24;
-            glassShadow.Opacity = themeIndex == 1 ? 0.12 : 0.24;
-        }
-        if (Resources["SoftGlassShadow"] is DropShadowEffect softShadow)
+            Color = (Color)ColorConverter.ConvertFromString(themeIndex == 2 ? "#A58BFF" : accent),
+            BlurRadius = themeIndex == 1 ? 30 : themeIndex == 2 ? 34 : 24,
+            ShadowDepth = 0,
+            Opacity = themeIndex == 1 ? 0.12 : 0.24
+        };
+        Resources["SoftGlassShadow"] = new DropShadowEffect
         {
-            softShadow.Color = (Color)ColorConverter.ConvertFromString(themeIndex == 1 ? "#8091A8" : "#000000");
-            softShadow.BlurRadius = themeIndex == 1 ? 24 : 20;
-            softShadow.ShadowDepth = themeIndex == 1 ? 3 : 5;
-            softShadow.Opacity = themeIndex == 1 ? 0.12 : 0.28;
-        }
+            Color = (Color)ColorConverter.ConvertFromString(themeIndex == 1 ? "#8091A8" : "#000000"),
+            BlurRadius = themeIndex == 1 ? 24 : 20,
+            ShadowDepth = themeIndex == 1 ? 3 : 5,
+            Opacity = themeIndex == 1 ? 0.12 : 0.28
+        };
 
         Background = BrushFrom(background);
         AppTitle.Foreground = BrushFrom(primaryText);
