@@ -182,6 +182,8 @@ public partial class MainWindow : Window
         Resources["ThemeSecondaryAccentBrush"] = BrushFrom(secondaryAccent);
         ApplyThemeToTree(this, themeIndex, accent, secondaryAccent, panel, panelAlt,
             primaryText, mutedText, border, tint);
+        AppTitle.Foreground = BrushFrom(primaryText);
+        ConnectionStatus.Foreground = BrushFrom(mutedText);
         UpdateNavigationSelection(NavigationTabs.SelectedIndex);
     }
 
@@ -217,8 +219,12 @@ public partial class MainWindow : Window
             return original;
         }
 
-        bool IsAccentColor(Color color) =>
-            color.R > color.G * 1.18 || color.B > color.R * 1.10 || color.G > color.R * 1.25;
+        bool IsAccentColor(Color color)
+        {
+            var maximum = Math.Max(color.R, Math.Max(color.G, color.B));
+            var minimum = Math.Min(color.R, Math.Min(color.G, color.B));
+            return maximum - minimum > 42;
+        }
 
         string SurfaceFor(Color source)
         {
@@ -266,7 +272,8 @@ public partial class MainWindow : Window
 
             var foreground = Original(control.Foreground, "Control.Foreground");
             if (control.Foreground is SolidColorBrush && foreground != Colors.Transparent)
-                control.Foreground = BrushFrom(foreground.R > 190 ? primaryText : mutedText);
+                control.Foreground = BrushFrom(foreground.R > 225 && foreground.G > 225 && foreground.B > 225
+                    ? primaryText : mutedText);
 
             if (control is ProgressBar progress)
             {
@@ -281,8 +288,9 @@ public partial class MainWindow : Window
             if (text.Foreground is SolidColorBrush && source != Colors.Transparent)
             {
                 var luminance = (0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B) / 255.0;
-                text.Foreground = BrushFrom(luminance > 0.68 ? primaryText :
-                    IsAccentColor(source) ? secondaryAccent : mutedText);
+                var nearWhite = source.R > 225 && source.G > 225 && source.B > 225;
+                text.Foreground = BrushFrom(nearWhite ? primaryText :
+                    IsAccentColor(source) && luminance > 0.25 ? secondaryAccent : mutedText);
             }
         }
 
