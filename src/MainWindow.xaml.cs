@@ -10,6 +10,7 @@ using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using GalaxyBudsStudio.Services;
 using GalaxyBudsStudio.Protocol;
+using Wpf.Ui.Appearance;
 
 namespace GalaxyBudsStudio;
 
@@ -34,7 +35,7 @@ public partial class MainWindow : Window
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
     private string _lastBluetoothError = "לא נרשמה שגיאה.";
     private bool _loadingAppearance = true;
-    private readonly Dictionary<DependencyObject, Color> _originalThemeColors = new();
+    private readonly Dictionary<(DependencyObject Node, string Property), Color> _originalThemeColors = new();
     private static readonly string AppearancePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GalaxyBudsStudio", "appearance.txt");
 
     public MainWindow()
@@ -136,6 +137,9 @@ public partial class MainWindow : Window
             _ => ("#050B1B", "#101B38", "#17264A", "#F5F8FF", "#A9BCD6", "#315B8D", "#51D8D0")
         };
         var accentColor = (Color)ColorConverter.ConvertFromString(accent);
+        var wpfTheme = themeIndex == 1 ? ApplicationTheme.Light : ApplicationTheme.Dark;
+        ApplicationThemeManager.Apply(wpfTheme);
+        ApplicationAccentColorManager.Apply(accentColor, wpfTheme);
         var panelColor = (Color)ColorConverter.ConvertFromString(panel);
         var tint = new SolidColorBrush(Blend(accentColor, panelColor, themeIndex == 1 ? 0.92 : 0.22));
 
@@ -183,27 +187,39 @@ public partial class MainWindow : Window
 
     private void SetGradientResource(string key, string[] colors)
     {
-        if (Resources[key] is not LinearGradientBrush brush) return;
-        for (var i = 0; i < Math.Min(brush.GradientStops.Count, colors.Length); i++)
-            brush.GradientStops[i].Color = (Color)ColorConverter.ConvertFromString(colors[i]);
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        for (var i = 0; i < colors.Length; i++)
+        {
+            var offset = colors.Length == 1 ? 0 : (double)i / (colors.Length - 1);
+            brush.GradientStops.Add(new GradientStop(
+                (Color)ColorConverter.ConvertFromString(colors[i]), offset));
+        }
+        Resources[key] = brush;
     }
 
     private void ApplyThemeToTree(DependencyObject node, int themeIndex, string accent,
         string secondaryAccent, string panel, string panelAlt, string primaryText,
         string mutedText, string border, Brush accentTint)
     {
-        Color Original(Brush? brush)
+        Color Original(Brush? brush, string property)
         {
             if (brush is not SolidColorBrush solid) return Colors.Transparent;
-            if (!_originalThemeColors.TryGetValue(node, out var original))
+            var key = (node, property);
+            if (!_originalThemeColors.TryGetValue(key, out var original))
             {
                 original = solid.Color;
-                _originalThemeColors[node] = original;
+                _originalThemeColors[key] = original;
             }
             return original;
         }
+
         bool IsAccentColor(Color color) =>
             color.R > color.G * 1.18 || color.B > color.R * 1.10 || color.G > color.R * 1.25;
+
         string SurfaceFor(Color source)
         {
             var luminance = (0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B) / 255.0;
@@ -215,42 +231,53 @@ public partial class MainWindow : Window
 
         if (node is Border card)
         {
-            var source = Original(card.Background);
+            var source = Original(card.Background, "Border.Background");
             if (card.Background is SolidColorBrush && source != Colors.Transparent)
                 card.Background = BrushFrom(SurfaceFor(source));
-            var edge = Original(card.BorderBrush);
+
+            var edge = Original(card.BorderBrush, "Border.BorderBrush");
             if (card.BorderBrush is SolidColorBrush && edge != Colors.Transparent)
                 card.BorderBrush = BrushFrom(IsAccentColor(edge) ? accent : border);
+
             card.CornerRadius = themeIndex switch
             {
                 1 => new CornerRadius(22),
                 2 => new CornerRadius(26),
                 _ => new CornerRadius(18)
             };
-            if (card.Effect is DropShadowEffect shadow)
+            if (card.Effect is DropShadowEffect)
             {
-                shadow.Color = (Color)ColorConverter.ConvertFromString(themeIndex == 2 ? "#8E70E8" : themeIndex == 1 ? "#8295AE" : accent);
-                shadow.BlurRadius = themeIndex == 1 ? 22 : themeIndex == 2 ? 32 : 24;
-                shadow.Opacity = themeIndex == 1 ? 0.12 : 0.22;
+                card.Effect = new DropShadowEffect
+                {
+                    Color = (Color)ColorConverter.ConvertFromString(
+                        themeIndex == 2 ? "#8E70E8" : themeIndex == 1 ? "#8295AE" : accent),
+                    BlurRadius = themeIndex == 1 ? 22 : themeIndex == 2 ? 32 : 24,
+                    ShadowDepth = themeIndex == 1 ? 3 : 5,
+                    Opacity = themeIndex == 1 ? 0.12 : 0.22
+                };
             }
         }
+
         if (node is Control control)
         {
-            var source = Original(control.Background);
+            var source = Original(control.Background, "Control.Background");
             if (control.Background is SolidColorBrush && source != Colors.Transparent)
                 control.Background = BrushFrom(SurfaceFor(source));
-            var foreground = Original(control.Foreground);
+
+            var foreground = Original(control.Foreground, "Control.Foreground");
             if (control.Foreground is SolidColorBrush && foreground != Colors.Transparent)
                 control.Foreground = BrushFrom(foreground.R > 190 ? primaryText : mutedText);
+
             if (control is ProgressBar progress)
             {
                 progress.Foreground = BrushFrom(accent);
                 progress.Background = BrushFrom(panelAlt);
             }
         }
+
         if (node is TextBlock text)
         {
-            var source = Original(text.Foreground);
+            var source = Original(text.Foreground, "TextBlock.Foreground");
             if (text.Foreground is SolidColorBrush && source != Colors.Transparent)
             {
                 var luminance = (0.2126 * source.R + 0.7152 * source.G + 0.0722 * source.B) / 255.0;
@@ -258,61 +285,11 @@ public partial class MainWindow : Window
                     IsAccentColor(source) ? secondaryAccent : mutedText);
             }
         }
+
         var count = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < count; i++)
             ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), themeIndex, accent,
                 secondaryAccent, panel, panelAlt, primaryText, mutedText, border, accentTint);
-    }
-
-    private static Geometry CreateBatteryArc(int? percentage)
-    {
-        if (percentage is null || percentage.Value <= 0) return Geometry.Empty;
-        var value = Math.Clamp(percentage.Value, 0, 100);
-        const double center = 52;
-        const double radius = 43;
-        var sweep = Math.Min(359.9, 360.0 * value / 100.0);
-        var radians = (-90.0 + sweep) * Math.PI / 180.0;
-        var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
-        var figure = new PathFigure { StartPoint = new Point(center, center - radius), IsClosed = false };
-        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, sweep > 180, SweepDirection.Clockwise, true));
-        var geometry = new PathGeometry();
-        geometry.Figures.Add(figure);
-        return geometry;
-    }
-
-    private static Color Blend(Color source, Color target, double amount)
-    {
-        amount = Math.Clamp(amount, 0, 1);
-        return Color.FromRgb((byte)(source.R * amount + target.R * (1 - amount)),
-            (byte)(source.G * amount + target.G * (1 - amount)),
-            (byte)(source.B * amount + target.B * (1 - amount)));
-    }
-
-    private static SolidColorBrush BrushFrom(string color) => new((Color)ColorConverter.ConvertFromString(color));
-
-    private static void ApplyThemeToTree(DependencyObject node, bool dark, string accent, string panel,
-        string primaryText, string mutedText, string border, Brush accentTint)
-    {
-        if (node is Border card)
-        {
-            if (IsColor(card.Background, "#FFFFFF")) card.Background = BrushFrom(panel);
-            if (IsColor(card.Background, "#E9EDFF")) card.Background = accentTint;
-            if (IsColor(card.BorderBrush, "#E2E5EB") || IsColor(card.BorderBrush, "#E1E5EC")) card.BorderBrush = BrushFrom(border);
-        }
-        if (node is Control control)
-        {
-            if (IsColor(control.Background, "#FFFFFF")) control.Background = BrushFrom(panel);
-            if (IsColor(control.Background, "#4656A8") || IsColor(control.Background, "#5968B5")) control.Background = BrushFrom(accent);
-            if (IsColor(control.Foreground, "#20232A") || IsColor(control.Foreground, "#171923")) control.Foreground = BrushFrom(primaryText);
-        }
-        if (node is TextBlock text)
-        {
-            if (IsColor(text.Foreground, "#20232A") || IsColor(text.Foreground, "#171923")) text.Foreground = BrushFrom(primaryText);
-            if (IsColor(text.Foreground, "#4656A8") || IsColor(text.Foreground, "#5968B5")) text.Foreground = BrushFrom(accent);
-            if (IsColor(text.Foreground, "#687080") || IsColor(text.Foreground, "#6B7280") || IsColor(text.Foreground, "#525B6B")) text.Foreground = BrushFrom(mutedText);
-        }
-        var count = VisualTreeHelper.GetChildrenCount(node);
-        for (var i = 0; i < count; i++) ApplyThemeToTree(VisualTreeHelper.GetChild(node, i), dark, accent, panel, primaryText, mutedText, border, accentTint);
     }
 
     private static bool IsColor(Brush? brush, string hex) =>
@@ -333,8 +310,10 @@ public partial class MainWindow : Window
         foreach (var button in NavigationButtons.Children.OfType<Button>())
         {
             var selected = int.TryParse(button.Tag?.ToString(), out var index) && index == selectedIndex;
-            button.Background = BrushFrom(selected ? "#075DD6" : "#101E3C");
-            button.BorderBrush = BrushFrom(selected ? "#53B5FF" : "#263F6B");
+            button.Background = selected
+                ? Resources["ThemeAccentBrush"] as Brush ?? BrushFrom("#0381FE")
+                : Resources["ThemePanelAltBrush"] as Brush ?? BrushFrom("#17264A");
+            button.BorderBrush = Resources["ThemeBorderBrush"] as Brush ?? BrushFrom("#315B8D");
         }
     }
 
