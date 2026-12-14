@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private const byte VkVolumeMute = 0xAD, VkVolumeDown = 0xAE, VkVolumeUp = 0xAF;
 
     private readonly BluetoothRfcommClient _bluetooth = new();
+    private readonly BudsCopilotService _copilot = new();
     private IReadOnlyList<BluetoothDeviceEntry> _pairedDevices = Array.Empty<BluetoothDeviceEntry>();
     private string _lastBluetoothError = "לא נרשמה שגיאה.";
     private bool _loadingAppearance = true;
@@ -279,6 +280,27 @@ public partial class MainWindow : Window
         // and must not be transmitted until its payload and read-back are hardware-verified.
         if (!_bluetooth.IsConnected || NoiseMode.SelectedIndex < 0) return;
         ConnectionStatus.Text = "נבחרה העדפת מצב שמע בממשק בלבד. לא נשלחה פקודה: פקודת ANC עדיין לא אומתה מול Buds3 FE.";
+    }
+
+    private async void CopilotSend_Click(object sender, RoutedEventArgs e)
+    {
+        var question = CopilotPrompt.Text.Trim();
+        if (string.IsNullOrWhiteSpace(question)) return;
+        CopilotPrompt.Clear();
+        CopilotConversation.Text += $"\\n\\nאתה: {question}\\n";
+        CopilotEngineStatus.Text = "העוזר חושב…";
+        try
+        {
+            var diagnostics = $"ערוץ RFCOMM פתוח לפי התוכנה: {(_bluetooth.IsConnected ? "כן" : "לא")}; התקנים מצומדים שנמצאו: {_pairedDevices.Count}; התקן נבחר: {(DevicePicker.SelectedItem as BluetoothDeviceEntry)?.Name ?? "לא נבחר"}; שגיאה אחרונה: {_lastBluetoothError}";
+            var result = await _copilot.AskAsync(question, diagnostics);
+            CopilotConversation.Text += $"Copilot ({result.Engine}): {result.Reply}\\n";
+            CopilotEngineStatus.Text = result.Engine;
+        }
+        catch (Exception ex)
+        {
+            CopilotConversation.Text += $"Copilot: לא ניתן להשיב: {ex.Message}\\n";
+            CopilotEngineStatus.Text = "שגיאה";
+        }
     }
 
     private void CreateDiagnosticReport_Click(object sender, RoutedEventArgs e)
