@@ -244,64 +244,11 @@ jobs:
           $dbDir = Join-Path $env:RUNNER_TEMP 'clamav-db'
           New-Item -ItemType Directory -Force -Path $dbDir | Out-Null
           $freshLog = Join-Path $env:RUNNER_TEMP 'freshclam.log'
-          $sampleConfig = Get-ChildItem -LiteralPath $clamRoot -Filter freshclam.conf.sample -Recurse -File | Select-Object -First 1
-          if (-not $sampleConfig) { throw 'Official ClamAV freshclam.conf.sample was not found.' }
-          $configText = Get-Content -LiteralPath $sampleConfig.FullName -Raw
-          $configText = [regex]::Replace($configText, '(?m)^\\s*Example\\s*\\r?\\n', '')
-          $configText = [regex]::Replace($configText, '(?m)^#?DatabaseDirectory\\s+.*
-          if ($freshExit -ne 0) { throw "ClamAV signature database update failed (exit $freshExit)." }
-          $dbFiles = @(Get-ChildItem -LiteralPath $dbDir -File | Where-Object { $_.Extension -in @('.cvd', '.cld') })
-          if ($dbFiles.Count -lt 2) { throw 'ClamAV signature database did not populate correctly.' }
-
-          $scanLog = Join-Path $env:RUNNER_TEMP 'clamscan.log'
-          & $clamscan.FullName "--database=$dbDir" --recursive --infected --max-filesize=300M --max-scansize=500M "--log=$scanLog" (Join-Path $PWD 'dist')
-          $scanExit = $LASTEXITCODE
-          if (Test-Path -LiteralPath $scanLog) { Get-Content -LiteralPath $scanLog | Write-Host }
-          if ($scanExit -eq 1) { throw 'ClamAV detected one or more infected files. Artifacts were not uploaded.' }
-          if ($scanExit -ne 0) { throw "ClamAV scan failed (exit $scanExit); refusing to publish unscanned artifacts." }
-          Write-Host 'ClamAV scan completed with no detections in the release output.'
-
-      - name: Report Authenticode status
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          foreach ($path in @('publish/win-x64/GalaxyBudsStudio.exe', 'dist/GalaxyBudsStudio-Setup-Windows11.exe')) {
-            $sig = Get-AuthenticodeSignature -LiteralPath $path
-            Write-Host "$path : $($sig.Status) - $($sig.StatusMessage)"
-            if ($sig.Status -eq 'Valid') {
-              Write-Host "Signed by: $($sig.SignerCertificate.Subject)"
-            } else {
-              Write-Warning "$path is not signed by a trusted Authenticode certificate."
-            }
-          }
-
-      - name: Upload portable offline ZIP separately
-        uses: actions/upload-artifact@v4
-        with:
-          name: GalaxyBudsStudio-Windows11-Offline
-          path: |
-            dist/GalaxyBudsStudio-Windows11-Offline.zip
-            dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload Windows installer separately
-        uses: actions/upload-artifact@v4
-        with:
-          name: GalaxyBudsStudio-Setup-Windows11
-          path: |
-            dist/GalaxyBudsStudio-Setup-Windows11.exe
-            dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt
-          if-no-files-found: error
-          retention-days: 30
-, ('DatabaseDirectory "' + $dbDir + '"'))
-          if ($configText -notmatch '(?m)^\\s*DatabaseMirror\\s+\\S+') {
-            throw 'Official ClamAV configuration has no active DatabaseMirror directive.'
-          }
           $freshConfig = Join-Path $env:RUNNER_TEMP 'freshclam-ci.conf'
-          Set-Content -LiteralPath $freshConfig -Value $configText -Encoding ASCII
+          $freshConfigText = "DatabaseDirectory `"$dbDir`"`r`nDatabaseMirror database.clamav.net`r`nDNSDatabaseInfo current.cvd.clamav.net`r`nLogTime yes`r`n"
+          Set-Content -LiteralPath $freshConfig -Value $freshConfigText -Encoding ASCII
           Write-Host 'FreshClam configuration:'
-          Get-Content -LiteralPath $freshConfig | Select-String -Pattern '^DatabaseDirectory|^DatabaseMirror' | ForEach-Object { Write-Host $_ }
+          Get-Content -LiteralPath $freshConfig | Write-Host
 
           & $freshclam.FullName "--config-file=$freshConfig" "--log=$freshLog"
           $freshExit = $LASTEXITCODE
