@@ -61,12 +61,6 @@ public partial class MainWindow : Window
             OverviewLeftBatteryArc.Data = CreateBatteryArc(status.Left);
             OverviewRightBatteryArc.Data = CreateBatteryArc(status.Right);
             OverviewCaseBatteryArc.Data = CreateBatteryArc(status.Case);
-            OverviewLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
-            OverviewRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
-            OverviewCaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
-            OverviewCaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
-            OverviewLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
-            OverviewRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
             OneUiLeftBatteryValue.Text = status.Left is int oneLeft ? $"{oneLeft}%" : "לא זמין";
             OneUiRightBatteryValue.Text = status.Right is int oneRight ? $"{oneRight}%" : "לא זמין";
             OneUiCaseBatteryValue.Text = status.Case is int oneCase ? $"{oneCase}%" : "לא זמין";
