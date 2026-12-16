@@ -223,24 +223,50 @@ jobs:
           $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$zipHash  GalaxyBudsStudio-Windows11-Offline.zip" | Set-Content -LiteralPath 'dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt' -Encoding ASCII
 
-      - name: Scan final outputs with Microsoft Defender
+      - name: Scan final outputs with ClamAV
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if (-not (Get-Command Start-MpScan -ErrorAction SilentlyContinue)) {
-            throw 'Microsoft Defender scanning cmdlets are unavailable on this runner; refusing to publish an unscanned artifact.'
-          }
-          $scanStarted = Get-Date
-          Update-MpSignature
-          Start-MpScan -ScanType CustomScan -ScanPath (Join-Path $PWD 'dist')
-          $detections = @(Get-MpThreatDetection | Where-Object {
-            $_.InitialDetectionTime -and $_.InitialDetectionTime -ge $scanStarted
-          })
-          if ($detections.Count -gt 0) {
-            $detections | Format-List * | Out-String | Write-Host
-            throw 'Microsoft Defender reported a detection in the release output. Artifacts were not uploaded.'
-          }
-          Write-Host 'Microsoft Defender reported no new detections in the release output.'
+          # Use the official Cisco-Talos ClamAV 1.5.5 Windows x64 release.
+          $clamZip = Join-Path $env:RUNNER_TEMP 'clamav-1.5.5.win.x64.zip'
+          Invoke-WebRequest -Uri 'https://github.com/Cisco-Talos/clamav/releases/download/clamav-1.5.5/clamav-1.5.5.win.x64.zip' -OutFile $clamZip
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the official ClamAV scanner.' }
+          $expected = '90169f5e551010bfbd0208b50d9b2fa8988ef396cccbd46b0cc8cae03e22a4a4'
+          $actual = (Get-FileHash -LiteralPath $clamZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "ClamAV release archive SHA-256 mismatch: $actual" }
+
+          $clamRoot = Join-Path $env:RUNNER_TEMP 'clamav-1.5.5'
+          Expand-Archive -LiteralPath $clamZip -DestinationPath $clamRoot -Force
+          $clamscan = Get-ChildItem -LiteralPath $clamRoot -Filter clamscan.exe -Recurse -File | Select-Object -First 1
+          $freshclam = Get-ChildItem -LiteralPath $clamRoot -Filter freshclam.exe -Recurse -File | Select-Object -First 1
+          if (-not $clamscan -or -not $freshclam) { throw 'ClamAV scanner binaries were not found in the verified release archive.' }
+
+          $dbDir = Join-Path $env:RUNNER_TEMP 'clamav-db'
+          New-Item -ItemType Directory -Force -Path $dbDir | Out-Null
+          $freshLog = Join-Path $env:RUNNER_TEMP 'freshclam.log'
+          $freshConfig = Join-Path $env:RUNNER_TEMP 'freshclam-ci.conf'
+          @(
+            'DatabaseDirectory "' + $dbDir + '"',
+            'DatabaseMirror database.clamav.net',
+            'DNSDatabaseInfo current.cvd.clamav.net',
+            'LogTime yes',
+            'LogVerbose yes',
+            'UpdateLogFile "' + $freshLog + '"'
+          ) | Set-Content -LiteralPath $freshConfig -Encoding ASCII
+
+          & $freshclam.FullName "--config-file=$freshConfig"
+          $freshExit = $LASTEXITCODE
+          if ($freshExit -ne 0) { throw "ClamAV signature database update failed (exit $freshExit)." }
+          $dbFiles = @(Get-ChildItem -LiteralPath $dbDir -File | Where-Object { $_.Extension -in @('.cvd', '.cld') })
+          if ($dbFiles.Count -lt 2) { throw 'ClamAV signature database did not populate correctly.' }
+
+          $scanLog = Join-Path $env:RUNNER_TEMP 'clamscan.log'
+          & $clamscan.FullName "--database=$dbDir" --recursive --infected --max-filesize=300M --max-scansize=500M "--log=$scanLog" (Join-Path $PWD 'dist')
+          $scanExit = $LASTEXITCODE
+          if (Test-Path -LiteralPath $scanLog) { Get-Content -LiteralPath $scanLog | Write-Host }
+          if ($scanExit -eq 1) { throw 'ClamAV detected one or more infected files. Artifacts were not uploaded.' }
+          if ($scanExit -ne 0) { throw "ClamAV scan failed (exit $scanExit); refusing to publish unscanned artifacts." }
+          Write-Host 'ClamAV scan completed with no detections in the release output.'
 
       - name: Report Authenticode status
         shell: pwsh
