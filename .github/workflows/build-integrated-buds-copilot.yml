@@ -2,7 +2,10 @@ name: Build Integrated Galaxy Buds Studio + Buds Copilot
 
 on:
   push:
-    branches: [ feature/integrate-buds-copilot-wpf, feature/galaxy-vision-full-redesign ]
+    branches:
+      - feature/integrate-buds-copilot-wpf
+      - feature/galaxy-vision-full-redesign
+      - security/harden-offline-distribution
     paths:
       - 'src/**'
       - 'tests/**'
@@ -29,6 +32,18 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Audit NuGet dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audit = dotnet list src/GalaxyBudsStudio.csproj package --vulnerable --include-transitive 2>&1
+          $audit | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) { throw 'NuGet vulnerability audit could not complete.' }
+          $auditText = $audit | Out-String
+          if ($auditText -match 'has the following vulnerable packages') {
+            throw 'NuGet vulnerability audit found one or more vulnerable packages. Review the report before distributing this build.'
+          }
+
       - name: Restore original Buds3 FE artwork from bundled assets
         shell: pwsh
         run: |
@@ -43,6 +58,19 @@ jobs:
           $zipBytes = [Convert]::FromBase64String($encoded)
           $zipPath = Join-Path $PWD 'artwork/buds3fe-artwork.zip'
           [System.IO.File]::WriteAllBytes($zipPath, $zipBytes)
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $allowed = @('buds3fe-white.webp', 'buds3fe-case.webp')
+            $found = @($zip.Entries | ForEach-Object { $_.FullName })
+            foreach ($name in $found) {
+              if ($name -notin $allowed) { throw "Unexpected entry in bundled artwork archive: $name" }
+            }
+            foreach ($name in $allowed) {
+              if ($name -notin $found) { throw "Missing artwork entry: $name" }
+            }
+          } finally {
+            $zip.Dispose()
+          }
           $assetsDir = Join-Path $PWD 'src/Assets'
           New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
           Expand-Archive -LiteralPath $zipPath -DestinationPath $assetsDir -Force
@@ -60,7 +88,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           python -m pip install --disable-pip-version-check Pillow
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed.' }
           python scripts/Prepare-Artwork.py src/Assets
+          if ($LASTEXITCODE -ne 0) { throw 'Artwork preparation failed.' }
           foreach ($asset in @('buds3fe-white.png', 'buds3fe-case.png')) {
             if (-not (Test-Path (Join-Path 'src/Assets' $asset))) { throw "Transparent artwork missing: $asset" }
           }
@@ -70,6 +100,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           ./scripts/Create-AppIcon.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Application icon generation failed.' }
           if (-not (Test-Path 'src/app.ico')) { throw 'Application icon was not created.' }
 
       - name: Run protocol unit tests
@@ -92,6 +123,36 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -o publish/win-x64
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
+          $appExe = Join-Path $PWD 'publish/win-x64/GalaxyBudsStudio.exe'
+          if (-not (Test-Path $appExe)) { throw 'Published application executable is missing.' }
+          # Portable distribution does not need PDB/debug symbol files.
+          Get-ChildItem -LiteralPath 'publish/win-x64' -Filter '*.pdb' -Recurse -File | Remove-Item -Force
+
+      - name: Prepare code-signing certificate (optional)
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_BASE64) -or
+              [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD)) {
+            Write-Warning 'No trusted Authenticode certificate is configured. Binaries will remain unsigned; Chrome reputation warnings may continue.'
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'galaxy-buds-code-signing.pfx'
+          $bytes = [Convert]::FromBase64String($env:WINDOWS_SIGNING_CERTIFICATE_BASE64)
+          [System.IO.File]::WriteAllBytes($pfxPath, $bytes)
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'
+          $signtool = Get-ChildItem -LiteralPath $sdkRoot -Filter signtool.exe -Recurse -File |
+            Where-Object { $_.FullName -match '[\\/]x64[\\/]signtool\.exe$' } |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw 'Windows SDK SignTool was not found.' }
+          $appExe = Join-Path $PWD 'publish/win-x64/GalaxyBudsStudio.exe'
+          & $signtool.FullName sign /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com /f $pfxPath /p $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD $appExe
+          if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing of the application failed.' }
+          & $signtool.FullName verify /pa /all /v $appExe
+          if ($LASTEXITCODE -ne 0) { throw 'Application signature is not trusted/valid.' }
 
       - name: Install Inno Setup compiler
         shell: pwsh
@@ -110,8 +171,6 @@ jobs:
           Copy-Item 'README-HE.txt' (Join-Path $stage 'קרא-אותי-תחילה.txt') -Force
           if (Test-Path -LiteralPath 'docs/מדריך-מפורט.pdf') {
             Copy-Item 'docs/מדריך-מפורט.pdf' (Join-Path $stage 'מדריך-מפורט.pdf') -Force
-          } else {
-            Write-Warning 'PDF is included in the separate complete project ZIP; this repository currently has no PDF file.'
           }
           Copy-Item 'docs/מדריך-GitHub-בעברית.txt' (Join-Path $stage 'מדריך-GitHub-בעברית.txt') -Force
           @(
@@ -129,20 +188,87 @@ jobs:
           & $iscc 'installer/GalaxyBudsStudio.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
           if (-not (Test-Path 'dist/GalaxyBudsStudio-Setup-Windows11.exe')) { throw 'Installer EXE was not created.' }
-          $setupHash = (Get-FileHash 'dist/GalaxyBudsStudio-Setup-Windows11.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$setupHash  GalaxyBudsStudio-Setup-Windows11.exe" | Set-Content 'dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt' -Encoding ASCII
+
+          # Sign the installer only when a trusted certificate was configured above.
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'galaxy-buds-code-signing.pfx'
+          if (Test-Path $pfxPath) {
+            $sdkRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'
+            $signtool = Get-ChildItem -LiteralPath $sdkRoot -Filter signtool.exe -Recurse -File |
+              Where-Object { $_.FullName -match '[\\/]x64[\\/]signtool\.exe$' } |
+              Sort-Object FullName -Descending | Select-Object -First 1
+            if (-not $signtool) { throw 'Windows SDK SignTool was not found for installer signing.' }
+            & $signtool.FullName sign /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com /f $pfxPath /p $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD 'dist/GalaxyBudsStudio-Setup-Windows11.exe'
+            if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing of the installer failed.' }
+            & $signtool.FullName verify /pa /all /v 'dist/GalaxyBudsStudio-Setup-Windows11.exe'
+            if ($LASTEXITCODE -ne 0) { throw 'Installer signature is not trusted/valid.' }
+            Remove-Item -LiteralPath $pfxPath -Force
+          }
+
           $zip = 'dist/GalaxyBudsStudio-Windows11-Offline.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal -Force
-          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  GalaxyBudsStudio-Windows11-Offline.zip" | Set-Content -LiteralPath 'dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt' -Encoding ASCII
+          if ($LASTEXITCODE -ne 0) { throw 'Portable ZIP compression failed.' }
 
-      - name: Upload offline ZIP
+          # Verify the portable archive before upload; it must contain no nested archives or PDBs.
+          $verifyDir = Join-Path $PWD 'dist/verify-portable'
+          Expand-Archive -LiteralPath $zip -DestinationPath $verifyDir -Force
+          if (-not (Test-Path (Join-Path $verifyDir 'GalaxyBudsStudio.exe'))) { throw 'Portable ZIP is missing GalaxyBudsStudio.exe.' }
+          if (Get-ChildItem -LiteralPath $verifyDir -Recurse -File | Where-Object { $_.Extension -in @('.pdb', '.zip', '.rar', '.7z') }) {
+            throw 'Portable ZIP contains debug symbols or nested archive files.'
+          }
+
+          $setupHash = (Get-FileHash 'dist/GalaxyBudsStudio-Setup-Windows11.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$setupHash  GalaxyBudsStudio-Setup-Windows11.exe" | Set-Content 'dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt' -Encoding ASCII
+          $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipHash  GalaxyBudsStudio-Windows11-Offline.zip" | Set-Content -LiteralPath 'dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt' -Encoding ASCII
+
+      - name: Scan final outputs with Microsoft Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command Start-MpScan -ErrorAction SilentlyContinue)) {
+            throw 'Microsoft Defender scanning cmdlets are unavailable on this runner; refusing to publish an unscanned artifact.'
+          }
+          $scanStarted = Get-Date
+          Update-MpSignature
+          Start-MpScan -ScanType CustomScan -ScanPath (Join-Path $PWD 'dist')
+          $detections = @(Get-MpThreatDetection | Where-Object {
+            $_.InitialDetectionTime -and $_.InitialDetectionTime -ge $scanStarted
+          })
+          if ($detections.Count -gt 0) {
+            $detections | Format-List * | Out-String | Write-Host
+            throw 'Microsoft Defender reported a detection in the release output. Artifacts were not uploaded.'
+          }
+          Write-Host 'Microsoft Defender reported no new detections in the release output.'
+
+      - name: Report Authenticode status
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($path in @('publish/win-x64/GalaxyBudsStudio.exe', 'dist/GalaxyBudsStudio-Setup-Windows11.exe')) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $path
+            Write-Host "$path : $($sig.Status) - $($sig.StatusMessage)"
+            if ($sig.Status -eq 'Valid') {
+              Write-Host "Signed by: $($sig.SignerCertificate.Subject)"
+            } else {
+              Write-Warning "$path is not signed by a trusted Authenticode certificate."
+            }
+          }
+
+      - name: Upload portable offline ZIP separately
         uses: actions/upload-artifact@v4
         with:
           name: GalaxyBudsStudio-Windows11-Offline
           path: |
             dist/GalaxyBudsStudio-Windows11-Offline.zip
             dist/GalaxyBudsStudio-Windows11-Offline.sha256.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Windows installer separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyBudsStudio-Setup-Windows11
+          path: |
             dist/GalaxyBudsStudio-Setup-Windows11.exe
             dist/GalaxyBudsStudio-Setup-Windows11.sha256.txt
           if-no-files-found: error
