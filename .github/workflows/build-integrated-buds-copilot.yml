@@ -2,7 +2,7 @@ name: Build Integrated Galaxy Buds Studio + Buds Copilot
 
 on:
   push:
-    branches: [ feature/integrate-buds-copilot-wpf ]
+    branches: [ feature/integrate-buds-copilot-wpf, feature/galaxy-vision-full-redesign ]
     paths:
       - 'src/**'
       - 'tests/**'
