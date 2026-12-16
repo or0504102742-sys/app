@@ -230,7 +230,7 @@ jobs:
           # Use the official Cisco-Talos ClamAV 1.5.5 Windows x64 release.
           $clamZip = Join-Path $env:RUNNER_TEMP 'clamav-1.5.5.win.x64.zip'
           Invoke-WebRequest -Uri 'https://github.com/Cisco-Talos/clamav/releases/download/clamav-1.5.5/clamav-1.5.5.win.x64.zip' -OutFile $clamZip
-          if ($LASTEXITCODE -ne 0) { throw 'Could not download the official ClamAV scanner.' }
+          if (-not (Test-Path -LiteralPath $clamZip)) { throw 'Could not download the official ClamAV scanner.' }
           $expected = '90169f5e551010bfbd0208b50d9b2fa8988ef396cccbd46b0cc8cae03e22a4a4'
           $actual = (Get-FileHash -LiteralPath $clamZip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $expected) { throw "ClamAV release archive SHA-256 mismatch: $actual" }
