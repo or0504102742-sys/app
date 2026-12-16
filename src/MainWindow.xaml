@@ -3,12 +3,12 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  Title="Galaxy Buds Studio — Galaxy Buds3 FE" Height="900" Width="1440" MinHeight="700" MinWidth="1100" WindowState="Maximized"
- Background="#050B1B" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
+ Background="#03060D" FontFamily="Segoe UI" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
  WindowStyle="SingleBorderWindow" ResizeMode="CanResize" UseLayoutRounding="True">
  <Window.Resources>
-  <SolidColorBrush x:Key="Surface" Color="#101B38"/>
-  <SolidColorBrush x:Key="SurfaceAlt" Color="#17264A"/>
-  <SolidColorBrush x:Key="Stroke" Color="#25416F"/>
+  <SolidColorBrush x:Key="Surface" Color="#151922"/>
+  <SolidColorBrush x:Key="SurfaceAlt" Color="#202630"/>
+  <SolidColorBrush x:Key="Stroke" Color="#30394A"/>
   <SolidColorBrush x:Key="TextMain" Color="#F5F8FF"/>
   <SolidColorBrush x:Key="TextMuted" Color="#9AAAC2"/>
   <SolidColorBrush x:Key="Blue" Color="#168CFF"/>
@@ -19,8 +19,8 @@
    <GradientStop Color="#182C4B" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="GlassPanelBackground" StartPoint="0,0" EndPoint="0.9,1">
-   <GradientStop Color="#192B49" Offset="0"/>
-   <GradientStop Color="#101B32" Offset="1"/>
+   <GradientStop Color="#20242D" Offset="0"/>
+   <GradientStop Color="#121720" Offset="1"/>
   </LinearGradientBrush>
   <DropShadowEffect x:Key="GlassShadow" Color="#168CFF" BlurRadius="24" ShadowDepth="0" Opacity="0.18"/>
   <DropShadowEffect x:Key="SoftGlassShadow" Color="#000000" BlurRadius="18" ShadowDepth="5" Opacity="0.28"/>
@@ -34,13 +34,13 @@
    </Setter.Value></Setter>
   </Style>
   <Style x:Key="NavButton" TargetType="{x:Type Button}">
-   <Setter Property="Foreground" Value="#E7F1FF"/><Setter Property="Background" Value="#101E3C"/>
-   <Setter Property="BorderBrush" Value="#263F6B"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Foreground" Value="#E7F1FF"/><Setter Property="Background" Value="#111720"/>
+   <Setter Property="BorderBrush" Value="#2B3443"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="4"/><Setter Property="Margin" Value="2,4"/>
    <Setter Property="MinHeight" Value="58"/><Setter Property="Width" Value="Auto"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="{x:Type Button}">
-     <Border x:Name="NavSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+     <Border x:Name="NavSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="17" Padding="{TemplateBinding Padding}">
       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
      <ControlTemplate.Triggers>
@@ -150,10 +150,15 @@
    <Border Grid.Row="0" Background="{DynamicResource GlassPanelBackground}" BorderBrush="#315B8D" BorderThickness="1" CornerRadius="16" Padding="13,9" Margin="0,0,0,12" Effect="{DynamicResource SoftGlassShadow}">
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <StackPanel VerticalAlignment="Center">
-      <TextBlock x:Name="AppTitle" Text="Galaxy Buds3 FE" FontSize="21" FontWeight="Bold" Foreground="#F5F8FF"/>
-      <TextBlock x:Name="ConnectionStatus" Text="מאתר התקני Bluetooth..." FontSize="11" Foreground="#B6C8E8" Margin="0,3,0,0"/>
-     </StackPanel>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+       <Border Width="46" Height="46" CornerRadius="14" Background="#087BFF" BorderBrush="#55B8FF" BorderThickness="1" Effect="{DynamicResource GlassShadow}">
+        <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="27" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Border>
+       <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+        <TextBlock x:Name="AppTitle" Text="Galaxy Buds Studio" FontSize="18" FontWeight="Bold" Foreground="#F5F8FF"/>
+        <TextBlock x:Name="ConnectionStatus" Text="מאתר התקני Bluetooth..." FontSize="11" Foreground="#B6C8E8" Margin="0,3,0,0"/>
+       </StackPanel>
+      </StackPanel>
      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
       <ComboBox x:Name="DevicePicker" Width="230" DisplayMemberPath="Name" ToolTip="בחירת אוזניות מצומדות"/>
       <ui:Button Content="רענון" Click="Refresh_Click" Margin="4" Padding="14,9"/>
@@ -163,7 +168,7 @@
     </Grid>
    </Border>
       <Grid Grid.Row="1" FlowDirection="LeftToRight">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <TabControl x:Name="NavigationTabs" Grid.Column="1" FlowDirection="RightToLeft"
         SelectionChanged="Navigation_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="0"
         Style="{StaticResource ContentOnlyTabs}">
@@ -182,42 +187,53 @@
              <Border Width="38" Height="38" CornerRadius="19" Background="#12C94A" Effect="{DynamicResource GlassShadow}"><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
              <StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Text, ElementName=ConnectionStatus}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}"/><TextBlock Text="Bluetooth · חיבור מקומי למחשב" FontSize="12" Foreground="{DynamicResource ThemeMutedBrush}"/></StackPanel>
             </StackPanel>
-            <Border Grid.Row="2" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="24" Padding="14" Effect="{DynamicResource SoftGlassShadow}">
-             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-               <Grid Width="112" Height="112"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewLeftBatteryArc" Stroke="#35D96B" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="104" Height="104"/><Image Source="Assets/buds3fe-white.png" Stretch="Uniform" Width="48" Height="55" HorizontalAlignment="Center" VerticalAlignment="Center"/><TextBlock x:Name="OverviewLeftBatteryValue" Text="לא זמין" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3"/></Grid>
-               <TextBlock Text="אוזנייה שמאלית" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,12,0,0"/>
-              </StackPanel>
-              <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-               <Grid Width="112" Height="112"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewRightBatteryArc" Stroke="#20C5F1" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="104" Height="104"/><Image Source="Assets/buds3fe-white.png" Stretch="Uniform" Width="48" Height="55" HorizontalAlignment="Center" VerticalAlignment="Center"/><TextBlock x:Name="OverviewRightBatteryValue" Text="לא זמין" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3"/></Grid>
-               <TextBlock Text="אוזנייה ימנית" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,12,0,0"/>
-              </StackPanel>
-              <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
-               <Grid Width="112" Height="112"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewCaseBatteryArc" Stroke="#B44DFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="104" Height="104"/><Image Source="Assets/buds3fe-case.png" Stretch="Uniform" Width="68" Height="52" HorizontalAlignment="Center" VerticalAlignment="Center"/><TextBlock x:Name="OverviewCaseBatteryValue" Text="לא זמין" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3"/></Grid>
-               <TextBlock Text="קופסת הטעינה" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,12,0,0"/>
-              </StackPanel>
-             </Grid>
-            </Border>
+            <Border Grid.Row="2" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="24" Padding="12" Effect="{DynamicResource SoftGlassShadow}">
+              <Grid>
+               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.35*"/></Grid.ColumnDefinitions>
+               <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid Width="132" Height="132"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewLeftBatteryArc" Stroke="#35D96B" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="124" Height="124"/><Image Source="Assets/buds3fe-white.png" Stretch="Uniform" Width="48" Height="57" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,17"/><TextBlock x:Name="OverviewLeftBatteryValue" Text="לא זמין" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/></Grid>
+                <TextBlock Text="אוזנייה שמאלית" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,7,0,0"/>
+               </StackPanel>
+               <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid Width="132" Height="132"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewRightBatteryArc" Stroke="#20C5F1" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="124" Height="124"/><Image Source="Assets/buds3fe-white.png" Stretch="Uniform" Width="48" Height="57" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,17"/><TextBlock x:Name="OverviewRightBatteryValue" Text="לא זמין" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/></Grid>
+                <TextBlock Text="אוזנייה ימנית" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,7,0,0"/>
+               </StackPanel>
+               <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid Width="132" Height="132"><Ellipse Stroke="#263B54" StrokeThickness="7"/><Path x:Name="OverviewCaseBatteryArc" Stroke="#B44DFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="124" Height="124"/><Image Source="Assets/buds3fe-case.png" Stretch="Uniform" Width="64" Height="49" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,17"/><TextBlock x:Name="OverviewCaseBatteryValue" Text="לא זמין" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/></Grid>
+                <TextBlock Text="קופסת הטעינה" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,7,0,0"/>
+               </StackPanel>
+               <Border Grid.Column="3" Background="#182B25" BorderBrush="#286A4A" BorderThickness="1" CornerRadius="20" Padding="12" Margin="7,5,0,5" VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                 <TextBlock Text="&#xEBAA;" FontFamily="Segoe MDL2 Assets" FontSize="28" Foreground="#42D879" HorizontalAlignment="Center"/>
+                 <TextBlock Text="זמן סוללה כולל" FontSize="12" Foreground="#BFE6CC" Margin="0,7,0,3" HorizontalAlignment="Center"/>
+                 <TextBlock Text="לא ניתן להעריך" FontSize="17" FontWeight="Bold" Foreground="#F4FFF7" HorizontalAlignment="Center"/>
+                 <TextBlock Text="נדרשים נתוני קיבולת מאומתים" FontSize="9" Foreground="#A8CDB5" Margin="0,5,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                </StackPanel>
+               </Border>
+              </Grid>
+             </Border>
            </Grid>
            <Grid Grid.Column="1">
             <Ellipse Width="420" Height="300" Fill="#075DFF" Opacity="0.28" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Effect><BlurEffect Radius="58"/></Ellipse.Effect></Ellipse>
             <Ellipse Width="340" Height="245" Fill="#6A39FF" Opacity="0.18" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.Effect><BlurEffect Radius="48"/></Ellipse.Effect></Ellipse>
             <Ellipse Width="390" Height="270" Stroke="#236BFF" StrokeThickness="1.5" Opacity="0.34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Image Source="Assets/buds3fe-case.png" Stretch="Uniform" MaxWidth="470" MaxHeight="320" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{DynamicResource GlassShadow}"/>
-            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Background="#172746" BorderBrush="#385D8B" BorderThickness="1" CornerRadius="20" Padding="18,10" Margin="0,0,0,2"><StackPanel Orientation="Horizontal"><TextBlock Text="זמן סוללה כולל" FontSize="12" Foreground="#B8CAE3" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="לא ניתן להעריך" FontSize="16" FontWeight="Bold" Foreground="#F5F8FF" VerticalAlignment="Center"/></StackPanel></Border>
            </Grid>
           </Grid>
           <Grid Grid.Row="1" Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-           <Border Grid.Column="0" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="16" Margin="0,0,7,0"><StackPanel><TextBlock Text="מצבי שמע" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,0,0,12"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Click="OpenNoisePage_Click" Background="#087BFF" BorderBrush="#39A5FF" Padding="10,12"><StackPanel><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="רגיל" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-            <Button Grid.Column="1" Click="OpenNoisePage_Click" Background="#263247" BorderBrush="#40516A" Padding="10,12"><StackPanel><TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="ANC" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-            <Button Grid.Column="2" Click="OpenNoisePage_Click" Background="#263247" BorderBrush="#40516A" Padding="10,12"><StackPanel><TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="שקיפות" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-           </Grid><TextBlock Text="בחירת מצב פותחת את מסך בקרת הרעשים. שינוי חומרה יוצג כהצלחה רק לאחר אימות." FontSize="10" Foreground="{DynamicResource ThemeMutedBrush}" Margin="4,9,4,0" TextWrapping="Wrap"/></StackPanel></Border>
-           <Border Grid.Column="1" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="16" Margin="7,0,0,0"><StackPanel><TextBlock Text="אקולייזר" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,0,0,12"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Click="OpenEqualizerPage_Click" Background="#087BFF" BorderBrush="#39A5FF" Padding="10,12"><StackPanel><TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="רגיל" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-            <Button Grid.Column="1" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="10,12"><StackPanel><TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="בס עמוק" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-            <Button Grid.Column="2" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="10,12"><StackPanel><TextBlock Text="&#xE8D8;" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Text="טרבל ברור" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
-           </Grid><TextBlock Text="בחירת פרופיל פותחת את מסך האקולייזר הקיים." FontSize="10" Foreground="{DynamicResource ThemeMutedBrush}" Margin="4,9,4,0"/></StackPanel></Border>
+           <Border Grid.Column="0" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="15" Margin="0,0,7,0"><StackPanel><TextBlock Text="מצבי שמע" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,0,0,12"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+             <Button Grid.Column="0" Click="OpenNoisePage_Click" Background="#087BFF" BorderBrush="#39A5FF" Padding="7,11"><StackPanel><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="רגיל" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="1" Click="OpenNoisePage_Click" Background="#263247" BorderBrush="#40516A" Padding="7,11"><StackPanel><TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="ANC" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="2" Click="OpenNoisePage_Click" Background="#263247" BorderBrush="#40516A" Padding="7,11"><StackPanel><TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="שקיפות" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="3" Click="OpenNoisePage_Click" Background="#263247" BorderBrush="#40516A" Padding="7,11"><StackPanel><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="23" HorizontalAlignment="Center"/><TextBlock Text="מותאם אישית" FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+            </Grid><TextBlock Text="בחירה פותחת את מסך בקרת הרעשים. שינוי חומרה יוצג כהצלחה רק לאחר אימות." FontSize="10" Foreground="{DynamicResource ThemeMutedBrush}" Margin="4,9,4,0" TextWrapping="Wrap"/></StackPanel></Border>
+           <Border Grid.Column="1" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="15" Margin="7,0,0,0"><StackPanel><TextBlock Text="אקולייזר" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,0,0,12"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+             <Button Grid.Column="0" Click="OpenEqualizerPage_Click" Background="#087BFF" BorderBrush="#39A5FF" Padding="5,11"><StackPanel><TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="רגיל" FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="1" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="5,11"><StackPanel><TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="בס עמוק" FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="2" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="5,11"><StackPanel><TextBlock Text="&#xE8D8;" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="טרבל ברור" FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="3" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="5,11"><StackPanel><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="מועדף" FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+             <Button Grid.Column="4" Click="OpenEqualizerPage_Click" Background="#263247" BorderBrush="#40516A" Padding="5,11"><StackPanel><TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="התאמה אישית" FontSize="9" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel></Button>
+            </Grid><TextBlock Text="כדי לשנות הגדרות, פתח את מסך האקולייזר. אין החלה מדומה של פרופיל." FontSize="10" Foreground="{DynamicResource ThemeMutedBrush}" Margin="4,9,4,0" TextWrapping="Wrap"/></StackPanel></Border>
           </Grid>
           <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.12*"/><ColumnDefinition Width="0.88*"/></Grid.ColumnDefinitions>
            <Border Grid.Column="0" Background="{DynamicResource GlassPanelBackground}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="16" Margin="0,0,7,0"><StackPanel><TextBlock Text="פרופילים" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ThemeTextBrush}" Margin="0,0,0,12"/><WrapPanel HorizontalAlignment="Center"><Button Content="כללי" Click="OpenProfilesPage_Click" MinWidth="70" MinHeight="58" Background="#087BFF"/><Button Content="ספורט" Click="OpenProfilesPage_Click" MinWidth="70" MinHeight="58" Background="#273247"/><Button Content="מולטימדיה" Click="OpenProfilesPage_Click" MinWidth="70" MinHeight="58" Background="#273247"/><Button Content="הוסף +" Click="OpenProfilesPage_Click" MinWidth="70" MinHeight="58" Background="#273247"/></WrapPanel><TextBlock Text="הפרופילים נשמרים במחשב בלבד." FontSize="10" Foreground="{DynamicResource ThemeMutedBrush}" Margin="4,10,4,0"/></StackPanel></Border>
