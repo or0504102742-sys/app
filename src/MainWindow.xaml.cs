@@ -61,10 +61,24 @@ public partial class MainWindow : Window
             OverviewLeftBatteryArc.Data = CreateBatteryArc(status.Left);
             OverviewRightBatteryArc.Data = CreateBatteryArc(status.Right);
             OverviewCaseBatteryArc.Data = CreateBatteryArc(status.Case);
-            OverviewLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
-            OverviewRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
-            OverviewLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
-            OverviewRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            OneUiLeftBatteryValue.Text = status.Left is int oneLeft ? $"{oneLeft}%" : "לא זמין";
+            OneUiRightBatteryValue.Text = status.Right is int oneRight ? $"{oneRight}%" : "לא זמין";
+            OneUiCaseBatteryValue.Text = status.Case is int oneCase ? $"{oneCase}%" : "לא זמין";
+            OneUiLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
+            OneUiRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
+            OneUiCaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
+            OneUiLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
+            OneUiRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            OneUiCaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
+            HoloLeftBatteryValue.Text = status.Left is int holoLeft ? $"{holoLeft}%" : "לא זמין";
+            HoloRightBatteryValue.Text = status.Right is int holoRight ? $"{holoRight}%" : "לא זמין";
+            HoloCaseBatteryValue.Text = status.Case is int holoCase ? $"{holoCase}%" : "לא זמין";
+            HoloLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
+            HoloRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
+            HoloCaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
+            HoloLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
+            HoloRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            HoloCaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
         });
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
@@ -171,6 +185,10 @@ public partial class MainWindow : Window
             Opacity = themeIndex == 1 ? 0.12 : 0.28
         };
 
+        CyberDashboard.Visibility = themeIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        OneUiDashboard.Visibility = themeIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        HolographicDashboard.Visibility = themeIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
+
         Background = BrushFrom(background);
         AppTitle.Foreground = BrushFrom(primaryText);
         ConnectionStatus.Foreground = BrushFrom(mutedText);
@@ -193,8 +211,9 @@ public partial class MainWindow : Window
     {
         if (percentage is null || percentage.Value <= 0) return Geometry.Empty;
         var value = Math.Clamp(percentage.Value, 0, 100);
-        const double center = 52;
-        const double radius = 43;
+        // The Cyber Glass overview arc is rendered in a 124x124 path.
+        const double center = 62;
+        const double radius = 53;
         var sweep = Math.Min(359.9, 360.0 * value / 100.0);
         var radians = (-90.0 + sweep) * Math.PI / 180.0;
         var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
