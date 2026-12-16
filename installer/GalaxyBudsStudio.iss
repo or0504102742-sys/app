@@ -1,7 +1,7 @@
-; Inno Setup 6 script: creates a fully offline Windows installer.
+; Inno Setup 6 script: creates a per-user offline Windows installer.
 #define MyAppName "Galaxy Buds Studio"
 #define MyAppVersion "0.1.0"
-#define MyAppPublisher "Galaxy Buds Studio Community"
+#define MyAppPublisher "Galaxy Buds Studio"
 #define MyAppExeName "GalaxyBudsStudio.exe"
 
 [Setup]
@@ -9,7 +9,7 @@ AppId={{A61D76D7-7E91-4D3A-AF8C-4BDBB1E6A9C2}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Galaxy Buds Studio
+DefaultDirName={localappdata}\Programs\Galaxy Buds Studio
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist
@@ -18,7 +18,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\{#MyAppExeName}
 SetupLogging=yes
 
@@ -38,4 +38,4 @@ Name: "{group}\Galaxy Buds Studio"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\Galaxy Buds Studio"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "הפעל את Galaxy Buds Studio"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "הפעל את Galaxy Buds Studio"; Flags: postinstall nowait skipifsilent unchecked
