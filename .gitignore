@@ -1,0 +1,29 @@
+# Visual Studio / .NET
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build and packaging output
+/dist/
+/artifacts/
+/publish/
+/offline-package/
+*.msix
+*.msi
+*.appx
+*.appxbundle
+
+# Generated application assets
+/src/Assets/buds3fe-white.png
+/src/Assets/buds3fe-case.png
+/src/app.ico
+/artwork/buds3fe-artwork.zip
+
+# Local logs and diagnostics
+*.log
+*.tmp
+*.dmp
