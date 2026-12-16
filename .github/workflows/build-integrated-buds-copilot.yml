@@ -163,6 +163,8 @@ jobs:
 
       - name: Assemble offline ZIP and Windows installer
         shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
         run: |
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $PWD 'dist/stage'
