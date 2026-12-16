@@ -1,44 +1,32 @@
-# Galaxy Buds Studio — מהדורה ל-Samsung Galaxy Buds3 FE
+# Galaxy Buds Studio
 
-ממשק מקומי בעברית לניהול פרופילי שמע והעדפות עבור **Galaxy Buds3 FE**.
+Native Windows 11 desktop application for Samsung Galaxy Buds3 FE (SM-R420), built with WPF and .NET 8.
 
-## התחלה מהירה ב-Windows
-1. חלץ את כל הקבצים מאותו ZIP לתיקייה אחת.
-2. הפעל את `Start-Studio.bat` כדי לפתוח את הממשק.
-3. הפעל את `Install-Windows.bat` כדי להתקין את GalaxyBudsClient, מנוע שליטה חיצוני.
-4. הפעל את `Open-Buds-Control.bat` כדי לפתוח את GalaxyBudsClient; אם הוא לא מותקן, הסקריפט יפתח את דף ההורדה הרשמי.
-5. בחר את Galaxy Buds3 FE ופעל לפי אשף החיבור.
-6. אם החיבור נכשל, הפעל את `Run-Diagnostics.bat`, ואז שלח את הפלט שמוצג.
+**The maintained desktop application lives in `src/`.** The root-level HTML interface and the older `galaxy-buds-ai-studio/` and `Buds3FE-Studio-Original/` folders are retained as legacy/reference material; they are not the primary WPF application.
 
-## מה עובד בממשק הזה
-- ממשק RTL בעברית שמכוון ל-Galaxy Buds3 FE.
-- בחירת מצב שמע מועדף (כבוי / ANC / Ambient) ושמירת ההעדפה בפרופיל.
-- EQ מקומי בן 9 רצועות.
-- ארבע העדפות נוספות לפרופיל.
-- שמירה אוטומטית ב-localStorage בדפדפן הנוכחי.
-- שמירת מספר פרופילים בעלי שמות, טעינה ומחיקה.
-- ייצוא וייבוא קובץ JSON להעברת פרופילים בין מחשבים.
-- כלי התקנה ואבחון ל-Windows.
+## Start here
 
-## מגבלה חשובה — שליטה פיזית באוזניות
-`index.html` מנהל פרופילים מקומיים ואינו שולח בעצמו פקודות ANC / EQ / Touch לאוזניות. הפרוטוקול של Samsung משתמש בתקשורת Bluetooth SPP/RFCOMM, שאינה נפתחת ישירות מתוך דף HTML רגיל. לשם שליטה בפועל יש להשתמש ב-GalaxyBudsClient, פרויקט קוד פתוח נפרד. גרסת 5.2.0 הוסיפה תמיכה ב-Buds3 FE, אבל המפתחים ציינו אותה כלא נבדקה. לכן יש לאמת כל פעולה מול אוזניות פיזיות; אין הבטחה שכל פקודה תפעל.
+- Hebrew project guide: [README-HE.txt](README-HE.txt)
+- Repository map and maintenance rules: [docs/REPOSITORY-STRUCTURE.md](docs/REPOSITORY-STRUCTURE.md)
+- Current capabilities and limitations: [docs/STATUS-AND-LIMITS.md](docs/STATUS-AND-LIMITS.md)
+- Protocol notes: [docs/Buds3FE-Protocol.md](docs/Buds3FE-Protocol.md)
+- Quality and acceptance criteria: [docs/QUALITY-AND-ACCEPTANCE.md](docs/QUALITY-AND-ACCEPTANCE.md)
+- Security and distribution: [docs/SECURITY-AND-DISTRIBUTION.md](docs/SECURITY-AND-DISTRIBUTION.md)
 
-בנוסף, EQ מותאם אישית בפרויקט החיצוני עשוי להישמר בהגדרות היישום ולהיות מוחל מחדש בחיבור הבא, ולא בהכרח להישמר בטבלת EQ קבועה בקושחת האוזניות. קובצי הפרופיל בחבילה זו נשמרים במחשב בלבד.
+## Build and test
 
-## פרטיות ואבטחה
-- סקריפט האבחון הוא לקריאה בלבד: הוא מציג מידע על Bluetooth, התקני Buds והתקנת GalaxyBudsClient; אינו משנה הגדרות ואינו יוצר חיבור.
-- GalaxyBudsClient הוא יישום צד שלישי ולא מוצר רשמי של Samsung. בפרויקט קיימות אפשרויות crowdsourcing ודיווח קריסות; יש לעיין בהגדרות הפרטיות שלו ולכבות אותן לפי העדפתך.
-- אין להפעיל במקביל שני יישומי ניהול Bluetooth לאוזניות.
+Open `src/GalaxyBudsStudio.csproj` with Visual Studio 2022 (including the .NET desktop development workload), or build from a Windows machine with .NET 8 SDK:
 
-## קישורים
-- GalaxyBudsClient: https://github.com/timschneeb/GalaxyBudsClient
-- הורדת Windows רשמית: https://github.com/timschneeb/GalaxyBudsClient/releases/latest
-- קוד מקור ורישיון GPL-3.0: https://github.com/timschneeb/GalaxyBudsClient
+```powershell
+dotnet restore src/GalaxyBudsStudio.csproj
+dotnet test tests/GalaxyBudsStudio.Protocol.Tests/GalaxyBudsStudio.Protocol.Tests.csproj --configuration Release
+dotnet build src/GalaxyBudsStudio.csproj --configuration Release
+```
 
-## מבנה הקבצים
-- `index.html` — הממשק העברי.
-- `Start-Studio.bat` — פותח את הממשק.
-- `Open-Buds-Control.bat` — פותח את GalaxyBudsClient אם הוא מותקן; אחרת פותח את עמוד ההורדה הרשמי.
-- `Install-Windows.bat` — מתקין את GalaxyBudsClient באמצעות winget או פותח את עמוד ההורדה.
-- `Check-Buds-Connection.ps1` — אבחון Bluetooth והתקני Buds.
-- `Run-Diagnostics.bat` — הפעלת כלי האבחון בלחיצה כפולה.
+The GitHub Actions workflow **Build Integrated Galaxy Buds Studio + Buds Copilot** publishes the self-contained Windows x64 package, installer, protocol tests, and security scan. See the [Actions runs](https://github.com/or0504102742-sys/app/actions).
+
+## Important hardware limitations
+
+A successful build does not prove that every command is supported by the physical earbuds. Battery telemetry and hardware actions must only be reported as verified when supported by valid device data or acknowledgement/read-back. Features without hardware verification must remain clearly marked as unavailable or unverified. See [STATUS-AND-LIMITS](docs/STATUS-AND-LIMITS.md).
+
+This is an independent community project and is not an official Samsung product.
