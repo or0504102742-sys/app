@@ -65,6 +65,24 @@ public partial class MainWindow : Window
             OverviewRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
             OverviewLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
             OverviewRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            OneUiLeftBatteryValue.Text = status.Left is int oneLeft ? $"{oneLeft}%" : "לא זמין";
+            OneUiRightBatteryValue.Text = status.Right is int oneRight ? $"{oneRight}%" : "לא זמין";
+            OneUiCaseBatteryValue.Text = status.Case is int oneCase ? $"{oneCase}%" : "לא זמין";
+            OneUiLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
+            OneUiRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
+            OneUiCaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
+            OneUiLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
+            OneUiRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            OneUiCaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
+            HoloLeftBatteryValue.Text = status.Left is int holoLeft ? $"{holoLeft}%" : "לא זמין";
+            HoloRightBatteryValue.Text = status.Right is int holoRight ? $"{holoRight}%" : "לא זמין";
+            HoloCaseBatteryValue.Text = status.Case is int holoCase ? $"{holoCase}%" : "לא זמין";
+            HoloLeftBatteryProgress.Value = Math.Clamp(status.Left ?? 0, 0, 100);
+            HoloRightBatteryProgress.Value = Math.Clamp(status.Right ?? 0, 0, 100);
+            HoloCaseBatteryProgress.Value = Math.Clamp(status.Case ?? 0, 0, 100);
+            HoloLeftBatteryProgress.Opacity = status.Left.HasValue ? 1.0 : 0.28;
+            HoloRightBatteryProgress.Opacity = status.Right.HasValue ? 1.0 : 0.28;
+            HoloCaseBatteryProgress.Opacity = status.Case.HasValue ? 1.0 : 0.28;
         });
         AppearanceTheme.SelectedIndex = 0;
         AppearanceAccent.SelectedIndex = 0;
@@ -170,6 +188,10 @@ public partial class MainWindow : Window
             ShadowDepth = themeIndex == 1 ? 3 : 5,
             Opacity = themeIndex == 1 ? 0.12 : 0.28
         };
+
+        CyberDashboard.Visibility = themeIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        OneUiDashboard.Visibility = themeIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        HolographicDashboard.Visibility = themeIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
 
         Background = BrushFrom(background);
         AppTitle.Foreground = BrushFrom(primaryText);
