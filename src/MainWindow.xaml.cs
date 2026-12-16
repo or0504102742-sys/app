@@ -211,8 +211,9 @@ public partial class MainWindow : Window
     {
         if (percentage is null || percentage.Value <= 0) return Geometry.Empty;
         var value = Math.Clamp(percentage.Value, 0, 100);
-        const double center = 52;
-        const double radius = 43;
+        // The Cyber Glass overview arc is rendered in a 124x124 path.
+        const double center = 62;
+        const double radius = 53;
         var sweep = Math.Min(359.9, 360.0 * value / 100.0);
         var radians = (-90.0 + sweep) * Math.PI / 180.0;
         var end = new Point(center + radius * Math.Cos(radians), center + radius * Math.Sin(radians));
