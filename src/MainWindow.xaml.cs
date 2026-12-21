@@ -507,7 +507,9 @@ public partial class MainWindow : Window
                 AiEndpointCombo.SelectedIndex = 0;
                 _selectedEndpoint = _discoveredEndpoints[0];
                 PopulateModelsForEndpoint(_selectedEndpoint);
-                var ollamaEndpoint = _discoveredEndpoints.FirstOrDefault(endpoint => endpoint.Kind == LocalAiKind.Ollama);\n                var modelHint = ollamaEndpoint is { Models.Count: 0 } ? " Ollama פעיל אך לא נמצא בו מודל; יש להוריד מודל מראש כדי לעבוד אופליין." : string.Empty;\n                AiServerStatusText.Text = $"{ollamaStatus} נמצאו {_discoveredEndpoints.Count} שרתי AI מקומיים.{modelHint} בחירת שרת אינה מעידה על חיבור לאוזניות.";
+                var ollamaEndpoint = _discoveredEndpoints.FirstOrDefault(endpoint => endpoint.Kind == LocalAiKind.Ollama);
+                var modelHint = ollamaEndpoint is { Models.Count: 0 } ? " Ollama פעיל אך לא נמצא בו מודל; יש להוריד מודל מראש כדי לעבוד אופליין." : string.Empty;
+                AiServerStatusText.Text = $"{ollamaStatus} נמצאו {_discoveredEndpoints.Count} שרתי AI מקומיים.{modelHint} בחירת שרת אינה מעידה על חיבור לאוזניות.";
                 AiServerStatusText.Foreground = Brushes.LightGreen;
             }
             else
