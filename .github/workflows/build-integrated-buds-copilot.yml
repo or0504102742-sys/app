@@ -16,6 +16,8 @@ on:
       - 'docs/**'
       - 'installer/**'
       - 'README-HE.txt'
+      - 'README.md'
+      - '.gitignore'
       - '.github/workflows/build-integrated-buds-copilot.yml'
   workflow_dispatch:
 

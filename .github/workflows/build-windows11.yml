@@ -1,16 +1,6 @@
-name: Build Galaxy Buds Studio - Windows 11 Offline
+name: Manual fallback build - Galaxy Buds Studio Windows 11 Offline
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'src/**'
-      - 'artwork/**'
-      - 'scripts/**'
-      - 'docs/**'
-      - 'installer/**'
-      - 'README-HE.txt'
-      - '.github/workflows/build-windows11.yml'
   workflow_dispatch:
 
 permissions:
