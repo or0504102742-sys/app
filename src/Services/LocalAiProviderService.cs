@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -27,6 +29,78 @@ public sealed class LocalAiProviderService : IDisposable
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(90) };
     private readonly HttpClient _probe = new() { Timeout = TimeSpan.FromSeconds(2) };
+    private Process? _ollamaProcess;
+
+    /// <summary>
+    /// Starts the locally installed Ollama server when it is not already responding.
+    /// It never downloads or installs software/models and never contacts a remote host.
+    /// </summary>
+    public async Task<string> EnsureOllamaRunningAsync(CancellationToken cancellationToken = default)
+    {
+        if (await IsOllamaRespondingAsync(cancellationToken))
+            return "Ollama פעיל במחשב.";
+
+        var executable = FindOllamaExecutable();
+        if (executable is null)
+            return "Ollama לא מותקן או לא נמצא. התקן אותו מראש והורד מודל לפני עבודה ללא אינטרנט.";
+
+        try
+        {
+            if (_ollamaProcess is null || _ollamaProcess.HasExited)
+            {
+                var startInfo = new ProcessStartInfo
+                {
+                    FileName = executable,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = Path.GetDirectoryName(executable) ?? Environment.CurrentDirectory
+                };
+                startInfo.ArgumentList.Add("serve");
+                _ollamaProcess = Process.Start(startInfo);
+            }
+
+            // Ollama can take a few seconds to initialize its local HTTP listener.
+            for (var attempt = 0; attempt < 24; attempt++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (await IsOllamaRespondingAsync(cancellationToken))
+                    return "Ollama הופעל בהצלחה ופועל מקומית.";
+                await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
+            }
+
+            return "נמצא Ollama אך השרת המקומי לא התחיל להגיב. בדוק אם תהליך אחר משתמש בפורט 11434.";
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            return "לא ניתן להפעיל את Ollama: " + ex.Message;
+        }
+    }
+
+    private async Task<bool> IsOllamaRespondingAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var response = await _probe.GetAsync("http://127.0.0.1:11434/api/tags", cancellationToken);
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { return false; }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
+    }
+
+    private static string? FindOllamaExecutable()
+    {
+        var candidates = new List<string>();
+        var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        foreach (var directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            candidates.Add(Path.Combine(directory.Trim(), "ollama.exe"));
+
+        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs", "Ollama", "ollama.exe"));
+        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            "Ollama", "ollama.exe"));
+
+        return candidates.FirstOrDefault(File.Exists);
+    }
 
     public async Task<List<LocalAiEndpointInfo>> DiscoverAvailableEndpointsAsync(CancellationToken cancellationToken = default)
     {
@@ -82,5 +156,10 @@ public sealed class LocalAiProviderService : IDisposable
         return answer.Trim();
     }
 
-    public void Dispose() { _http.Dispose(); _probe.Dispose(); }
+    public void Dispose()
+    {
+        _http.Dispose();
+        _probe.Dispose();
+        _ollamaProcess?.Dispose(); // Leave the local server running for other applications.
+    }
 }
