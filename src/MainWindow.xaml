@@ -591,9 +591,9 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <ComboBox x:Name="AiEndpointCombo" Grid.Column="0" SelectionChanged="AiEndpointCombo_SelectionChanged" ToolTip="שרת AI מקומי"/>
         <ComboBox x:Name="AiModelCombo" Grid.Column="1" ToolTip="מודל מקומי"/>
-        <ui:Button Grid.Column="2" Content="↻ סרוק" Click="RefreshAiEndpoints_Click" Margin="4" Padding="12,8"/>
+        <ui:Button Grid.Column="2" Content="הפעל / סרוק" Click="RefreshAiEndpoints_Click" Margin="4" Padding="12,8"/>
        </Grid>
-       <TextBlock x:Name="AiServerStatusText" Text="מאתר שרתי AI מקומיים..." FontSize="11" Foreground="#9AAAC2" Margin="4,4,0,0"/>
+       <TextBlock x:Name="AiServerStatusText" Text="מפעיל ובודק שרת AI מקומי..." FontSize="11" Foreground="#9AAAC2" Margin="4,4,0,0" TextWrapping="Wrap"/>\n        <TextBlock Text="להכנה לעבודה ללא אינטרנט: התקן Ollama והורד מודל פעם אחת, למשל: ollama pull qwen2.5:3b. לאחר מכן המודל פועל מהמחשב ללא ענן." FontSize="11" Foreground="#9AAAC2" Margin="4,5,0,0" TextWrapping="Wrap"/>
       </StackPanel>
       <ui:Card Grid.Row="1" Padding="12" Margin="0,4">
       <Border Grid.Row="1" Background="{DynamicResource GlassPanelBackground}" BorderBrush="#315B8D" BorderThickness="1" CornerRadius="20" Padding="18" Effect="{DynamicResource SoftGlassShadow}">

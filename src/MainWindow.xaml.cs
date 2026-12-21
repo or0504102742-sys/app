@@ -498,6 +498,7 @@ public partial class MainWindow : Window
         AiServerStatusText.Text = "סורק שרתי AI מקומיים...";
         try
         {
+            var ollamaStatus = await _aiService.EnsureOllamaRunningAsync();
             _discoveredEndpoints = await _aiService.DiscoverAvailableEndpointsAsync();
             AiEndpointCombo.ItemsSource = _discoveredEndpoints;
             AiEndpointCombo.DisplayMemberPath = nameof(LocalAiEndpointInfo.DisplayName);
@@ -506,14 +507,16 @@ public partial class MainWindow : Window
                 AiEndpointCombo.SelectedIndex = 0;
                 _selectedEndpoint = _discoveredEndpoints[0];
                 PopulateModelsForEndpoint(_selectedEndpoint);
-                AiServerStatusText.Text = $"נמצאו {_discoveredEndpoints.Count} שרתים מקומיים. בחירת שרת אינה מעידה על חיבור לאוזניות.";
+                var ollamaEndpoint = _discoveredEndpoints.FirstOrDefault(endpoint => endpoint.Kind == LocalAiKind.Ollama);
+                var modelHint = ollamaEndpoint is { Models.Count: 0 } ? " Ollama פעיל אך לא נמצא בו מודל; יש להוריד מודל מראש כדי לעבוד אופליין." : string.Empty;
+                AiServerStatusText.Text = $"{ollamaStatus} נמצאו {_discoveredEndpoints.Count} שרתי AI מקומיים.{modelHint} בחירת שרת אינה מעידה על חיבור לאוזניות.";
                 AiServerStatusText.Foreground = Brushes.LightGreen;
             }
             else
             {
                 _selectedEndpoint = null;
                 AiModelCombo.ItemsSource = null;
-                AiServerStatusText.Text = "לא זוהה Ollama או llama-server פעיל. אפשר להשתמש בעוזר המקומי הבסיסי.";
+                AiServerStatusText.Text = ollamaStatus + " לא זוהה שרת AI מקומי פעיל. אפשר להשתמש בעוזר המקומי הבסיסי.";
                 AiServerStatusText.Foreground = Brushes.Salmon;
             }
         }

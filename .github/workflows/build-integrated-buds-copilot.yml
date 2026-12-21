@@ -6,6 +6,7 @@ on:
       - main
       - feature/integrate-buds-copilot-wpf
       - feature/galaxy-vision-full-redesign
+      - feature/ollama-autostart-offline
       - security/harden-offline-distribution
       - security/main-only-distribution
     paths:
